@@ -9,8 +9,9 @@ require("default.keymaps")
 require("default.options")
 require("default.autocommands")
 
--- load the local colorscheme from colors/gruvbox_dark.lua
-vim.cmd.colorscheme("gruvbox_dark")
+-- load the local colorscheme from colors/ and set up the :Theme switch
+-- (dark by default; NVIM_THEME=light starts light)
+require("default.theme").setup()
 
 -- plugin manager load
 local lazypath = vim.fn.stdpath("data") .. "/lazy/lazy.nvim"

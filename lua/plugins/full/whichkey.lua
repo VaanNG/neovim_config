@@ -116,6 +116,10 @@ return {
             { "<leader>gh", "<cmd>DiffviewFileHistory %<cr>", desc = "File History", nowait = true, remap = false },
             { "<leader>gf", "<cmd>FzfLua git_status<cr>", desc = "Changed Files", nowait = true, remap = false },
 
+            -- <leader>tt itself is mapped in lua/default/theme.lua so it works in
+            -- the minimal tier too; this only gives the group a name.
+            { "<leader>t", group = "Theme", nowait = true, remap = false },
+
             { "<leader>l", group = "LSP", nowait = true, remap = false },
             { "<leader>lI", "<cmd>LspInstallInfo<cr>", desc = "Installer Info", nowait = true, remap = false },
             { "<leader>la", "<cmd>lua vim.lsp.buf.code_action()<cr>", desc = "Code Action", nowait = true, remap = false },
