@@ -1,0 +1,423 @@
+--=============================================================================
+-- Highlights — the one highlight table, shared by gruvbox dark and light
+--
+-- Written entirely against the roles in lua/colorscheme/palette.lua. Because
+-- both palettes define every role, the syntax mapping is identical in both
+-- modes by construction: there is no second table to keep in step.
+--
+-- `opts.bg` and `opts.float_bg` are passed in so the colourscheme files can
+-- honour transparency.
+--=============================================================================
+
+local M = {}
+
+--- Transparency is on unless switched off. One flag for both modes;
+--- g:gruvbox_dark_transparent still works for configs that set it.
+function M.transparent()
+    local v = vim.g.gruvbox_transparent
+    if v == nil then
+        v = vim.g.gruvbox_dark_transparent
+    end
+    return v ~= 0 and v ~= false
+end
+
+--- Build the highlight table for a palette.
+--- @param P table role -> hex, from palette.get()
+--- @param opts table { bg = string, float_bg = string }
+local function build(P, opts)
+    local bg = opts.bg
+    local float_bg = opts.float_bg
+
+    local groups = {
+        -------------------------------------------------------------------------
+        -- General UI
+        -------------------------------------------------------------------------
+        Normal        = { fg = P.fg0, bg = bg },
+        EndOfBuffer   = { fg = P.bg0, bg = bg },
+        NonText       = { fg = P.bg2, bg = bg },
+        ColorColumn   = { bg = P.bg1 },
+        Conceal       = { fg = P.bg3 },
+        Cursor        = { fg = P.bg0, bg = P.fg0 },
+        lCursor       = { fg = P.bg0, bg = P.fg0 },
+        CursorIM      = { fg = P.bg0, bg = P.fg0 },
+        CursorColumn  = { bg = P.cursorline },
+        CursorLine    = { bg = P.cursorline },
+        CursorLineNr  = { fg = P.yellow, bg = P.bg1 },
+        LineNr        = { fg = P.bg3 },
+        SignColumn    = { bg = bg },
+        FoldColumn    = { fg = P.fg3 },
+        Folded        = { fg = P.fg3, bg = P.bg1 },
+        VertSplit     = { fg = P.bg4, bg = bg },
+        WinSeparator  = { fg = P.bg4, bg = bg },
+        StatusLine    = { fg = P.fg1, bg = P.bg1 },
+        StatusLineNC  = { fg = P.bg3, bg = P.cursorline },
+        WinBar        = { fg = P.fg1, bg = bg },
+        WinBarNC      = { fg = P.bg3, bg = bg },
+        TabLine       = { fg = P.bg3, bg = P.bg1 },
+        TabLineFill   = { fg = P.bg4, bg = P.bg1 },
+        TabLineSel    = { fg = P.fg2, bg = P.bg0 },
+        Pmenu         = { fg = P.fg1, bg = P.bg1 },
+        PmenuSel      = { fg = P.fg0, bg = P.selection, bold = true },
+        PmenuSbar     = { bg = P.bg2 },
+        PmenuThumb    = { bg = P.bg4 },
+        PmenuKind     = { fg = P.purple, bg = P.bg1 },
+        PmenuKindSel  = { fg = P.purple, bg = P.selection, bold = true },
+        PmenuExtra    = { fg = P.bg3, bg = P.bg1 },
+        PmenuExtraSel = { fg = P.bg3, bg = P.selection },
+        NormalFloat   = { fg = P.fg0, bg = float_bg },
+        FloatBorder   = { fg = P.bg4, bg = float_bg },
+        FloatTitle    = { fg = P.orange, bg = float_bg, bold = true },
+        Visual        = { bg = P.selection },
+        VisualNOS     = { bg = P.selection },
+        Search        = { fg = P.bg0, bg = P.yellow },
+        IncSearch     = { fg = P.bg0, bg = P.orange },
+        CurSearch     = { link = "IncSearch" },
+        Substitute    = { fg = P.bg0, bg = P.yellow },
+        MatchParen    = { bg = P.selection, bold = true },
+        Directory     = { fg = P.blue },
+        Title         = { fg = P.accent, bold = true },
+        ErrorMsg      = { fg = P.red, bold = true },
+        WarningMsg    = { fg = P.orange },
+        ModeMsg       = { fg = P.fg2 },
+        MoreMsg       = { fg = P.blue },
+        Question      = { fg = P.aqua },
+        MsgArea       = { fg = P.fg0, bg = bg },
+        MsgSeparator  = { fg = P.bg4, bg = bg },
+        WildMenu      = { fg = P.fg0, bg = P.selection },
+        SpellBad      = { sp = P.red, undercurl = true },
+        SpellCap      = { sp = P.yellow, undercurl = true },
+        SpellLocal    = { sp = P.blue, undercurl = true },
+        SpellRare     = { sp = P.purple, undercurl = true },
+        SpecialKey    = { fg = P.bg3 },
+        Whitespace    = { fg = P.bg2 },
+        QuickFixLine  = { bg = P.bg1, bold = true },
+
+        -------------------------------------------------------------------------
+        -- Diff
+        -------------------------------------------------------------------------
+        DiffAdd       = { fg = P.green, bg = P.bg1 },
+        DiffChange    = { fg = P.yellow, bg = P.bg1 },
+        DiffDelete    = { fg = P.red, bg = P.bg1 },
+        DiffText      = { fg = P.blue, bg = P.bg1, bold = true },
+        diffAdded     = { fg = P.green },
+        diffRemoved   = { fg = P.red },
+        diffChanged   = { fg = P.yellow },
+        diffOldFile   = { fg = P.red },
+        diffNewFile   = { fg = P.green },
+        diffFile      = { fg = P.blue },
+        diffLine      = { fg = P.fg3 },
+
+        -------------------------------------------------------------------------
+        -- Syntax: General
+        -------------------------------------------------------------------------
+        Comment       = { fg = P.syn_comment, italic = true },
+        Constant      = { fg = P.syn_constant },
+        String        = { fg = P.syn_string },
+        Character     = { fg = P.syn_string },
+        Number        = { fg = P.syn_number },
+        Boolean       = { fg = P.syn_number, bold = true },
+        Float         = { fg = P.syn_number },
+        Identifier    = { fg = P.syn_variable },
+        Function      = { fg = P.syn_function, bold = true },
+        Statement     = { fg = P.syn_keyword },
+        Conditional   = { fg = P.syn_keyword },
+        Repeat        = { fg = P.syn_keyword },
+        Label         = { fg = P.yellow },
+        Operator      = { fg = P.syn_operator, bold = true },
+        Keyword       = { fg = P.syn_keyword },
+        Exception     = { fg = P.syn_keyword },
+        PreProc       = { fg = P.blue },
+        Include       = { fg = P.blue },
+        Define        = { fg = P.blue },
+        Macro         = { fg = P.blue },
+        PreCondit     = { fg = P.blue },
+        Type          = { fg = P.syn_type, bold = true },
+        StorageClass  = { fg = P.orange, bold = true },
+        Structure     = { fg = P.orange, bold = true },
+        Typedef       = { fg = P.aqua, bold = true },
+        Special       = { fg = P.blue },
+        SpecialChar   = { fg = P.purple },
+        Tag           = { fg = P.green },
+        Delimiter     = { fg = P.syn_punct },
+        SpecialComment = { fg = P.syn_comment, italic = true, bold = true },
+        Debug         = { fg = P.red },
+        Underlined    = { fg = P.blue, underline = true },
+        Ignore        = { fg = P.bg3 },
+        Error         = { fg = P.red, bold = true },
+        Todo          = { fg = P.purple, bold = true, italic = true },
+
+        -------------------------------------------------------------------------
+        -- LSP / Diagnostics
+        -------------------------------------------------------------------------
+        DiagnosticError = { fg = P.red },
+        DiagnosticWarn  = { fg = P.yellow },
+        DiagnosticInfo  = { fg = P.blue },
+        DiagnosticHint  = { fg = P.aqua },
+        DiagnosticOk    = { fg = P.green },
+        DiagnosticUnderlineError = { sp = P.red, undercurl = true },
+        DiagnosticUnderlineWarn  = { sp = P.yellow, undercurl = true },
+        DiagnosticUnderlineInfo  = { sp = P.blue, undercurl = true },
+        DiagnosticUnderlineHint  = { sp = P.aqua, undercurl = true },
+        DiagnosticVirtualTextError = { fg = P.red, bg = P.bg1 },
+        DiagnosticVirtualTextWarn  = { fg = P.yellow, bg = P.bg1 },
+        DiagnosticVirtualTextInfo  = { fg = P.blue, bg = P.bg1 },
+        DiagnosticVirtualTextHint  = { fg = P.aqua, bg = P.bg1 },
+        DiagnosticFloatingError = { fg = P.red },
+        DiagnosticFloatingWarn  = { fg = P.yellow },
+        DiagnosticFloatingInfo  = { fg = P.blue },
+        DiagnosticFloatingHint  = { fg = P.aqua },
+        DiagnosticSignError = { fg = P.red },
+        DiagnosticSignWarn  = { fg = P.yellow },
+        DiagnosticSignInfo  = { fg = P.blue },
+        DiagnosticSignHint  = { fg = P.aqua },
+        LspReferenceText  = { bg = P.bg1 },
+        LspReferenceRead  = { bg = P.bg1 },
+        LspReferenceWrite = { bg = P.bg1 },
+
+        -------------------------------------------------------------------------
+        -- Treesitter (@ groups)
+        -------------------------------------------------------------------------
+        ["@annotation"]            = { fg = P.yellow },
+        ["@attribute"]             = { fg = P.yellow },
+        ["@boolean"]               = { fg = P.syn_number, bold = true },
+        ["@character"]             = { fg = P.syn_string },
+        ["@character.special"]     = { fg = P.purple },
+        ["@comment"]               = { fg = P.syn_comment, italic = true },
+        ["@comment.documentation"] = { fg = P.syn_comment, italic = true },
+        ["@comment.error"]         = { fg = P.red, bold = true },
+        ["@comment.note"]          = { fg = P.aqua, bold = true },
+        ["@comment.todo"]          = { fg = P.purple, bold = true, italic = true },
+        ["@comment.warning"]       = { fg = P.yellow, bold = true },
+        ["@constant"]              = { fg = P.syn_constant },
+        ["@constant.builtin"]      = { fg = P.blue, bold = true },
+        ["@constant.macro"]        = { fg = P.blue, bold = true },
+        ["@constructor"]           = { fg = P.yellow },
+        ["@diff.plus"]             = { fg = P.green },
+        ["@diff.minus"]            = { fg = P.red },
+        ["@diff.delta"]            = { fg = P.yellow },
+        ["@function"]              = { fg = P.syn_function, bold = true },
+        ["@function.builtin"]      = { fg = P.aqua, bold = true },
+        ["@function.call"]         = { fg = P.syn_function, bold = true },
+        ["@function.macro"]        = { fg = P.red, bold = true },
+        ["@function.method"]       = { fg = P.syn_function, bold = true },
+        ["@function.method.call"]  = { fg = P.syn_function, bold = true },
+        ["@keyword"]               = { fg = P.syn_keyword },
+        ["@keyword.conditional"]   = { fg = P.syn_keyword },
+        ["@keyword.coroutine"]     = { fg = P.syn_keyword },
+        ["@keyword.debug"]         = { fg = P.syn_keyword },
+        ["@keyword.directive"]     = { fg = P.blue },
+        ["@keyword.exception"]     = { fg = P.syn_keyword },
+        ["@keyword.function"]      = { fg = P.syn_keyword, bold = true },
+        ["@keyword.import"]        = { fg = P.blue },
+        ["@keyword.operator"]      = { fg = P.syn_keyword },
+        ["@keyword.repeat"]        = { fg = P.syn_keyword },
+        ["@keyword.return"]        = { fg = P.syn_keyword },
+        ["@keyword.type"]          = { fg = P.syn_keyword },
+        ["@label"]                 = { fg = P.yellow },
+        ["@lsp.type.class"]        = { link = "@type" },
+        ["@lsp.type.comment"]      = { link = "@comment" },
+        ["@lsp.type.decorator"]    = { link = "@attribute" },
+        ["@lsp.type.enum"]         = { link = "@type" },
+        ["@lsp.type.enumMember"]   = { link = "@constant" },
+        ["@lsp.type.function"]     = { link = "@function" },
+        ["@lsp.type.interface"]    = { link = "@type" },
+        ["@lsp.type.macro"]        = { link = "@function.macro" },
+        ["@lsp.type.method"]       = { link = "@function.method" },
+        ["@lsp.type.namespace"]    = { link = "@module" },
+        ["@lsp.type.parameter"]    = { link = "@variable.parameter" },
+        ["@lsp.type.property"]     = { link = "@property" },
+        ["@lsp.type.struct"]       = { link = "@type" },
+        ["@lsp.type.type"]         = { link = "@type" },
+        ["@lsp.type.typeParameter"] = { link = "@type" },
+        ["@lsp.type.variable"]     = { link = "@variable" },
+        ["@markup.bold"]           = { bold = true },
+        ["@markup.heading"]        = { fg = P.orange, bold = true },
+        ["@markup.italic"]         = { italic = true },
+        ["@markup.link"]           = { fg = P.blue, underline = true },
+        ["@markup.link.label"]     = { fg = P.aqua },
+        ["@markup.link.url"]       = { fg = P.url, underline = true },
+        ["@markup.list"]           = { fg = P.purple },
+        ["@markup.list.checked"]   = { fg = P.green },
+        ["@markup.list.unchecked"] = { fg = P.fg3 },
+        ["@markup.math"]           = { fg = P.blue, bold = true },
+        ["@markup.quote"]          = { fg = P.quote, italic = true },
+        ["@markup.raw"]            = { fg = P.aqua },
+        ["@markup.strikethrough"]  = { strikethrough = true },
+        ["@markup.underline"]      = { underline = true },
+        ["@module"]                = { fg = P.blue },
+        ["@namespace"]             = { fg = P.blue },
+        ["@none"]                  = { fg = P.syn_variable },
+        ["@number"]                = { fg = P.syn_number },
+        ["@number.float"]          = { fg = P.syn_number },
+        ["@operator"]              = { fg = P.syn_operator, bold = true },
+        ["@property"]              = { fg = P.syn_variable },
+        ["@punctuation.bracket"]   = { fg = P.syn_punct },
+        ["@punctuation.delimiter"] = { fg = P.syn_punct },
+        ["@punctuation.special"]   = { fg = P.purple },
+        ["@string"]                = { fg = P.syn_string },
+        ["@string.documentation"]  = { fg = P.green },
+        ["@string.escape"]         = { fg = P.purple, bold = true },
+        ["@string.regexp"]         = { fg = P.aqua, bold = true },
+        ["@string.special"]        = { fg = P.blue },
+        ["@string.special.path"]   = { fg = P.blue },
+        ["@string.special.symbol"] = { fg = P.purple },
+        ["@tag"]                   = { fg = P.red },
+        ["@tag.attribute"]         = { fg = P.green },
+        ["@tag.delimiter"]         = { fg = P.red },
+        ["@type"]                  = { fg = P.syn_type, bold = true },
+        ["@type.builtin"]          = { fg = P.orange, bold = true },
+        ["@type.definition"]       = { fg = P.syn_type, bold = true },
+        ["@type.qualifier"]        = { fg = P.syn_keyword },
+        ["@variable"]              = { fg = P.syn_variable },
+        ["@variable.builtin"]      = { fg = P.blue, bold = true },
+        ["@variable.member"]       = { fg = P.syn_variable },
+        ["@variable.parameter"]    = { fg = P.syn_variable },
+
+        -- Legacy @text.* (older nvim-treesitter)
+        ["@text"]                  = { fg = P.fg0 },
+        ["@text.danger"]           = { fg = P.red, bold = true },
+        ["@text.diff.add"]         = { fg = P.green },
+        ["@text.diff.delete"]      = { fg = P.red },
+        ["@text.emphasis"]         = { italic = true },
+        ["@text.literal"]          = { fg = P.aqua },
+        ["@text.note"]             = { fg = P.aqua, bold = true },
+        ["@text.strike"]           = { strikethrough = true },
+        ["@text.strong"]           = { bold = true },
+        ["@text.title"]            = { fg = P.orange, bold = true },
+        ["@text.todo"]             = { fg = P.purple, bold = true, italic = true },
+        ["@text.uri"]              = { fg = P.blue, underline = true },
+        ["@text.warning"]          = { fg = P.yellow, bold = true },
+
+        -------------------------------------------------------------------------
+        -- Plugins: Git Signs
+        -------------------------------------------------------------------------
+        GitSignsAdd    = { fg = P.green },
+        GitSignsChange = { fg = P.yellow },
+        GitSignsDelete = { fg = P.red },
+
+        -------------------------------------------------------------------------
+        -- Plugins: Neotree / File Explorers
+        -------------------------------------------------------------------------
+        NeoTreeDimText        = { fg = P.bg3 },
+        NeoTreeDirectoryIcon  = { fg = P.blue },
+        NeoTreeDirectoryName  = { fg = P.blue },
+        NeoTreeFileName       = { fg = P.fg0 },
+        NeoTreeGitAdded       = { fg = P.green },
+        NeoTreeGitConflict    = { fg = P.red },
+        NeoTreeGitDeleted     = { fg = P.red },
+        NeoTreeGitIgnored     = { fg = P.fg3 },
+        NeoTreeGitModified    = { fg = P.yellow },
+        NeoTreeGitUntracked   = { fg = P.aqua },
+        NeoTreeIndentMarker   = { fg = P.bg3 },
+        NeoTreeNormal         = { fg = P.fg0, bg = bg },
+        NeoTreeNormalNC       = { fg = P.fg0, bg = bg },
+        NeoTreeRootName       = { fg = P.orange, bold = true },
+        NeoTreeTabActive      = { fg = P.fg2, bg = P.bg1 },
+        NeoTreeTabInactive    = { fg = P.bg3, bg = P.cursorline },
+
+        -------------------------------------------------------------------------
+        -- Plugins: Telescope / FzfLua
+        -------------------------------------------------------------------------
+        TelescopeBorder       = { fg = P.bg4 },
+        TelescopePromptBorder = { fg = P.bg4 },
+        TelescopeResultsBorder = { fg = P.bg4 },
+        TelescopePreviewBorder = { fg = P.bg4 },
+        TelescopeMatching     = { fg = P.yellow, bold = true },
+        TelescopeSelection    = { fg = P.fg0, bg = P.bg1 },
+        TelescopeTitle        = { fg = P.orange, bold = true },
+        FzfLuaBorder          = { fg = P.bg4 },
+        FzfLuaTitle           = { fg = P.orange, bold = true },
+        FzfLuaCursorLine      = { bg = P.bg1 },
+
+        -------------------------------------------------------------------------
+        -- Plugins: WhichKey / Noice
+        -------------------------------------------------------------------------
+        WhichKey          = { fg = P.blue },
+        WhichKeyBorder    = { fg = P.bg4 },
+        WhichKeyDesc      = { fg = P.fg0 },
+        WhichKeyGroup     = { fg = P.accent },
+        WhichKeySeparator = { fg = P.bg3 },
+        NoiceCmdlinePopupBorder = { fg = P.bg4 },
+        NoiceCmdlinePopupTitle  = { fg = P.orange, bold = true },
+        NoiceCmdlineIcon        = { fg = P.accent },
+
+        -------------------------------------------------------------------------
+        -- Plugins: Completion (nvim-cmp / blink)
+        -------------------------------------------------------------------------
+        CmpItemAbbr           = { fg = P.fg0 },
+        CmpItemAbbrDeprecated = { fg = P.fg3, strikethrough = true },
+        CmpItemAbbrMatch      = { fg = P.blue, bold = true },
+        CmpItemAbbrMatchFuzzy = { fg = P.blue, underline = true },
+        CmpItemKind           = { fg = P.purple },
+        CmpItemMenu           = { fg = P.fg3 },
+        BlinkCmpMenu          = { link = "Pmenu" },
+        BlinkCmpMenuSelection = { link = "PmenuSel" },
+        BlinkCmpLabelMatch    = { fg = P.blue, bold = true },
+        BlinkCmpKind          = { fg = P.purple },
+
+        -------------------------------------------------------------------------
+        -- Plugins: Indent Blankline
+        -------------------------------------------------------------------------
+        IblIndent = { fg = P.bg1 },
+        IblScope  = { fg = P.bg3 },
+        IndentBlanklineChar        = { fg = P.bg1 },
+        IndentBlanklineContextChar = { fg = P.bg3 },
+
+        -------------------------------------------------------------------------
+        -- Plugins: Notify
+        -------------------------------------------------------------------------
+        NotifyERRORBorder = { fg = P.red },
+        NotifyWARNBorder  = { fg = P.yellow },
+        NotifyINFOBorder  = { fg = P.blue },
+        NotifyDEBUGBorder = { fg = P.fg3 },
+        NotifyTRACEBorder = { fg = P.purple },
+        NotifyERRORIcon   = { fg = P.red },
+        NotifyWARNIcon    = { fg = P.yellow },
+        NotifyINFOIcon    = { fg = P.blue },
+        NotifyDEBUGIcon   = { fg = P.fg3 },
+        NotifyTRACEIcon   = { fg = P.purple },
+        NotifyERRORTitle  = { fg = P.red },
+        NotifyWARNTitle   = { fg = P.yellow },
+        NotifyINFOTitle   = { fg = P.blue },
+        NotifyDEBUGTitle  = { fg = P.fg3 },
+        NotifyTRACETitle  = { fg = P.purple },
+    }
+
+    return groups
+end
+
+--- Apply a palette as the active colourscheme.
+--- @param P table role -> hex, from palette.get()
+--- @param opts table { name = string, background = string, transparent = boolean }
+function M.apply(P, opts)
+    vim.cmd("highlight clear")
+    if vim.fn.exists("syntax_on") == 1 then
+        vim.cmd("syntax reset")
+    end
+
+    vim.o.background = opts.background
+    vim.o.termguicolors = true
+    vim.g.colors_name = opts.name
+
+    local transparent = opts.transparent
+    local groups =
+        build(
+        P,
+        {
+            bg = transparent and "NONE" or P.bg0,
+            float_bg = transparent and "NONE" or P.cursorline
+        }
+    )
+
+    for group, attrs in pairs(groups) do
+        vim.api.nvim_set_hl(0, group, attrs)
+    end
+
+    -- Terminal colours (:terminal), from the ansi roles so that a terminal
+    -- buffer matches what kitty, tmux and fzf show.
+    for i = 0, 15 do
+        vim.g["terminal_color_" .. i] = P["ansi" .. i]
+    end
+end
+
+return M

@@ -7,39 +7,7 @@ Do not reorder without a reason. Do not add items without a reason.
 
 ## Active
 
-### 1. Archive obsidian.nvim and indent-blankline
-**Why:** Both removed from active use. obsidian is workspace-specific and
-not appropriate for a general config. indent-blankline is cosmetic and
-unnecessary.
-**Task:**
-- Move `lua/plugins/obsidian.lua` → `lua/archive/obsidian.lua`
-- Move `lua/plugins/indentline.lua` → `lua/archive/indentline.lua`
-- Update README plugin list to remove both
-- Append CHANGELOG.md entry
-**Done when:** Both files are in archive, README is updated, changelog appended.
-
----
-
-### 2. Implement minimal / full tier split
-**Why:** This is the exit condition for the project. Everything else
-is scaffolding for this.
-**Decisions already made:**
-- Minimal: no LSP by default
-- Full: layers on top, never breaks minimal
-- Minimal plugins live in `lua/plugins/core/`
-- Full plugins live in `lua/plugins/full/`
-- `init.lua` controls which tier loads — method TBD before this task starts
-**Task:**
-- Confirm tier-loading mechanism with Van before touching files
-- Reorganize plugins into `core/` and `full/` per the tier map in VISION.md
-- Update `init.lua` accordingly
-- Verify both tiers load cleanly
-- Append CHANGELOG.md entry
-**Done when:** Both tiers load independently without errors.
-
----
-
-### 3. Audit and clean up keymaps
+### 1. Audit and clean up keymaps
 **Why:** `whichkey.lua` contains deprecated Neovim API calls
 (`vim.lsp.diagnostic.goto_next/prev`, `LspInstallInfo`). Should be
 addressed after tier split stabilizes the config.
@@ -52,7 +20,7 @@ addressed after tier split stabilizes the config.
 
 ---
 
-### 4. Update README
+### 2. Update README
 **Why:** Currently just ASCII art and a plugin list. Should reflect
 the two-tier structure and point to docs/.
 **Task:**
@@ -64,7 +32,7 @@ the two-tier structure and point to docs/.
 
 ## Future
 
-### 5. Document LSP setup process for minimal tier
+### 3. Document LSP setup process for minimal tier
 **Why:** Minimal is LSP-free by default, but adding one should be
 repeatable and documented — not archaeology.
 **Task:** Write a clear, tested process for adding a language server
@@ -77,3 +45,19 @@ the doc without referencing anything else.
 ## Archive
 
 *Completed tasks move here with a completion date.*
+
+### Light theme to go with gruvbox dark — 2026-12-10
+Role-named palette (`lua/colorscheme/palette.lua`) and one shared highlight
+table (`lua/colorscheme/highlights.lua`) behind both `colors/gruvbox_dark.lua`
+and the new `colors/gruvbox_light.lua`, so the syntax mapping is identical in
+both modes by construction. Manual switch: `:Theme dark|light|toggle`,
+`<leader>tt`, startup mode from `NVIM_THEME`. lualine now follows the palette.
+Dark verified byte-identical across all 510 highlight groups, except the six
+`:terminal` colours that the agreed palette redefines.
+
+### Implement minimal / full tier split — 2025-07-15
+`lua/plugins/core/` and `lua/plugins/full/` with the `NVIM_TIER` loader in
+`lua/plugins/init.lua`. Default is minimal; `NVIM_TIER=full` layers on top.
+
+### Archive obsidian.nvim and indent-blankline — 2026-03-20
+Both moved to `lua/archive/`. README plugin list updated.
