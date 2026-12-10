@@ -64,3 +64,8 @@ README plugin list updated to remove both entries.
 - Default is minimal — `nvim` loads core only
 - Full tier layers on top: `NVIM_TIER=full nvim`
 - Add `export NVIM_TIER=full` to `~/.zshrc` for permanent full mode on primary machine
+
+## 2026-12-10 — nvim follows the dotfiles theme command
+**Task:** nvim should change with `theme dark|light` from the dotfiles.
+**Changes:** `lua/default/theme.lua` now starts from `NVIM_THEME`, else `~/.local/state/theme`, else dark, and watches `~/.local/state/` with `vim.uv.new_fs_event` (debounced 50 ms, applied only if the mode differs) so every open nvim follows the file. `NVIM_THEME` sets the startup mode only and does not pin the session, per Van. `:Theme` and `<leader>tt` remain session-only and do not write the file. Header comment rewritten.
+**Notes:** Tested headless on Linux with a temporary HOME: startup with no file, light, garbage, env override; live truncate-write and rename-write; `:Theme` then file rewrite. Not tested: the real `theme` command, Mac, Termux, Debian proot (inotify under proot is the likely weak point; if the watch fails, only live following is lost). Open question for Van: should `:Theme`/`<leader>tt` run `theme <mode>` so they also switch kitty and Termux?
