@@ -1,20 +1,25 @@
 --=============================================================================
--- Theme — the manual switch between gruvbox dark and light
+-- Theme — gruvbox dark and light, following the dotfiles `theme` command
 --
--- Switching is deliberate, not automatic: kitty, nvim and pi are all switched
--- by hand, so nvim does not try to guess the time of day or read the terminal.
+-- The `theme dark|light` command in the dotfiles writes the mode to
+-- ~/.local/state/theme (a missing file means dark) and reloads kitty and
+-- Termux. nvim follows that file, so one `theme light` in a shell switches
+-- every open nvim at once.
+--
+--   Startup mode:  NVIM_THEME if set (NVIM_THEME=light nvim), else the state
+--                  file, else dark.
+--   While running: any change to the state file is applied. NVIM_THEME only
+--                  chooses the starting mode; it does not pin the session.
+--
+-- By hand, for the current session only (nothing is written to the state
+-- file, so kitty and other nvims are not affected; the next `theme` command
+-- takes over again):
 --
 --   :Theme          show the active theme
 --   :Theme dark     switch to gruvbox_dark
 --   :Theme light    switch to gruvbox_light
 --   :Theme toggle   switch to the other one
 --   <leader>tt      toggle
---
--- The theme at startup is dark, unless NVIM_THEME says otherwise:
---   NVIM_THEME=light nvim
--- which mirrors how NVIM_TIER selects the plugin tier. A toggle lasts for the
--- session only — there is no state file, so what nvim starts with is always
--- explained by the environment.
 --=============================================================================
 
 local M = {}
@@ -24,7 +29,24 @@ M.schemes = {
     light = "gruvbox_light"
 }
 
---- The mode nvim should start in: NVIM_THEME if it names one, else dark.
+local function state_file()
+    return vim.fs.joinpath(vim.env.HOME or "", ".local", "state", "theme")
+end
+
+--- The mode in the dotfiles state file, or nil if it is missing or unreadable.
+--- A missing file means dark to `theme`, so M.initial() falls back to dark.
+function M.from_state()
+    local f = io.open(state_file(), "r")
+    if not f then
+        return nil
+    end
+    local text = f:read("*l") or ""
+    f:close()
+    local mode = vim.trim(text):lower()
+    return M.schemes[mode] and mode or nil
+end
+
+--- The mode nvim should start in: NVIM_THEME, else the state file, else dark.
 function M.initial()
     local env = (vim.env.NVIM_THEME or ""):lower()
     if M.schemes[env] then
@@ -36,7 +58,7 @@ function M.initial()
             vim.log.levels.WARN
         )
     end
-    return "dark"
+    return M.from_state() or "dark"
 end
 
 --- The active mode, read from the loaded colourscheme rather than tracked
@@ -61,6 +83,51 @@ function M.set(mode)
     end
 
     vim.cmd.colorscheme(scheme)
+end
+
+local watcher, timer
+
+--- Apply the state file whenever it changes. The directory is watched, not the
+--- file, so a rewrite by rename is still seen. Events are debounced: a
+--- truncate-and-write can fire twice, and the first may see an empty file.
+local function watch_state()
+    local path = state_file()
+    local dir, name = vim.fs.dirname(path), vim.fs.basename(path)
+    if vim.fn.isdirectory(dir) == 0 then
+        return
+    end
+
+    watcher = vim.uv.new_fs_event()
+    timer = vim.uv.new_timer()
+    if not (watcher and timer) then
+        return
+    end
+
+    local function apply()
+        local mode = M.from_state() or "dark"
+        if mode ~= M.current() then
+            M.set(mode)
+        end
+    end
+
+    local ok = watcher:start(dir, {}, function(err, filename)
+        if err or (filename and filename ~= name) then
+            return
+        end
+        timer:stop()
+        timer:start(50, 0, vim.schedule_wrap(apply))
+    end)
+    if not ok then
+        return
+    end
+
+    vim.api.nvim_create_autocmd("VimLeavePre", {
+        group = vim.api.nvim_create_augroup("ThemeStateWatcher", {clear = true}),
+        callback = function()
+            timer:stop()
+            watcher:stop()
+        end
+    })
 end
 
 function M.setup()
@@ -97,6 +164,7 @@ function M.setup()
     )
 
     M.set(M.initial())
+    watch_state()
 end
 
 return M
