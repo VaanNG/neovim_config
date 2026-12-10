@@ -1,5 +1,26 @@
 # Changelog
 
+## 2026-12-10 — Gruvbox light theme and a manual dark/light switch
+**Task:** Add a light variant of the gruvbox dark colourscheme from the palette Van and the loom agent designed, keep the syntax mapping the same in both modes, read role-named palettes from the dotfiles when they exist, and add a manual switch. Dark must look as it does today.
+**Changes:**
+- `lua/colorscheme/palette.lua` — role-named colours (`bg0`-`bg4`, `fg0`-`fg3`, the seven accents, `accent`, `cursorline`/`selection`, the `*_bg` tints, `syn_*`, `ansi0`-`ansi15`) for both modes, 52 roles each. Built-in tables are the fallback, so machines without the dotfiles get the full theme. `M.get(mode)` prefers a role-named file in `~/.dotfiles/colors/`, falls back to the legacy official-name `gruvbox-dark` file that dark has read since 2026-09-26, then the built-in table. A partial shared file can only override the roles it names.
+- `lua/colorscheme/highlights.lua` — the ~290 highlight groups, written once against roles and shared by both colourschemes. This is what makes "code reads the same day and night" structural rather than a thing to maintain twice.
+- `colors/gruvbox_dark.lua` — now a twelve-line file over the shared modules.
+- `colors/gruvbox_light.lua` — new, same mapping, light palette, `background=light`.
+- `lua/default/theme.lua` — `:Theme dark|light|toggle` (with completion; bare `:Theme` reports the active one) and `<leader>tt`. Lives in `default/` so it works in the minimal tier; whichkey only contributes the `<leader>t` group label. Startup mode comes from `NVIM_THEME`, mirroring `NVIM_TIER`; an unrecognised value warns and starts dark. No state file — what nvim starts with is always explained by the environment.
+- `lua/plugins/full/lualine.lua` — reads the active palette instead of its own hardcoded colours, and re-themes on `ColorScheme`. Its cream `#e2cca9` was invisible on paper.
+- `init.lua` — the fixed `colorscheme gruvbox_dark` call became `require("default.theme").setup()`. Tier-loading logic untouched.
+**Notes:**
+- **Dark is byte-identical** across all 510 highlight groups, verified with and without the dotfiles palette present, with one deliberate exception: `terminal_color_1`-`6` now use the agreed palette's dark `ansi1`-`ansi6` (the neutral set, `#cc241d #98971a #d79921 #458588 #b16286 #689d6a`) where the old file used the bright set for both halves. This affects `:terminal` buffers only, not the editing surface, and makes nvim agree with kitty, tmux and fzf. Reverting is a six-value change in the palette.
+- **One role added beyond the agreed list: `bg4`,** for splits and float borders. The list's `bg3` (`#665c54`) is one step darker than the `#7c6f64` today's borders use, so without `bg4` every border in dark would have shifted. The dotfiles role palettes should carry it too.
+- **Light's `bg4` is `#928374`, not the mirror `#a89984`.** Paper needs a darker line for the same perceived weight: `#928374` gives borders 3.24:1 against dark's 3.03:1, where the mirror shade managed only 2.45:1.
+- Two colours the role list does not cover kept literals so dark stayed exact: `quote` (`@markup.quote`) and `url` (`@markup.link.url`). In light, `url` is aqua so it stays distinct from the blue of `@markup.link`.
+- **The `red_bg`/`yellow_bg`/`green_bg`/`blue_bg` tints are unused in nvim.** Diffs and diagnostic virtual text keep `bg1`, because switching them would have changed dark. One line per group to adopt later if you want them.
+- `bg_dim` is also unused: nvim's statusline uses `bg1` today, and restyling it would have changed dark.
+- Contrast checked on every group: in light, nothing is worse than dark at the 3:1 line, and all text-carrying colours are at least 4.72:1 on paper. Five secondary groups — `CursorLineNr`, `DiffAdd`, `DiffChange`, warning and hint virtual text — sit at 3.9-4.1:1, below AA for body text but fine for decoration; fixing them would mean departing from the palette you approved.
+- Transparency is still on by default and now honours one flag, `g:gruvbox_transparent`, for both modes; `g:gruvbox_dark_transparent` still works. In light this means nvim inherits kitty's background, so switch kitty too — a light nvim in a dark kitty will read dark-on-dark.
+- Still open: the `ROLE_FILES` names in `palette.lua` are `nil` until you pass the dotfiles paths; set them and nothing else changes. README still describes an archived colourscheme plugin and does not mention `:Theme` — that belongs to backlog item 2.
+
 ## 2026-09-26 — Read the shared gruvbox palette from dotfiles
 **Task:** Manage one colour palette across kitty, pi and Neovim
 **Changes:** `colors/gruvbox_dark.lua` now overrides its palette table with `~/.dotfiles/colors/gruvbox-dark` (or `$DOTFILES/colors/gruvbox-dark`) when that file exists. The file uses official gruvbox names; this colorscheme's light names are one step off, so a small map translates them. The built-in table stays as the fallback, so the minimal tier works on machines without the dotfiles.
