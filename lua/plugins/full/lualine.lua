@@ -75,48 +75,61 @@ return {
             return "spaces: " .. vim.api.nvim_buf_get_option(0, "shiftwidth")
         end
 
-        local colors = {
-            black = "#062622",
-            white = "#e2cca9",
-            red = "#ff9494",
-            green = "#cfee8a",
-            blue = "#83a598",
-            yellow = "#e9b143",
-            orange = "#ffad7d"
-        }
-
-        local theme = {
-            normal = {
-                a = {bg = "none", fg = colors.white, gui = "bold"},
-                b = {bg = "none", fg = colors.white},
-                c = {bg = "none", fg = colors.white}
-            },
-            insert = {
-                a = {bg = "none", fg = colors.green, gui = "bold"},
-                b = {bg = "none", fg = colors.green},
-                c = {bg = "none", fg = colors.white}
-            },
-            visual = {
-                a = {bg = "none", fg = colors.yellow, gui = "bold"},
-                b = {bg = "none", fg = colors.yellow},
-                c = {bg = "none", fg = colors.white}
-            },
-            replace = {
-                a = {bg = "none", fg = colors.red, gui = "bold"},
-                b = {bg = "none", fg = colors.red},
-                c = {bg = "none", fg = colors.white}
-            },
-            command = {
-                a = {bg = "none", fg = colors.orange, gui = "bold"},
-                b = {bg = "none", fg = colors.orange},
-                c = {bg = "none", fg = colors.white}
-            },
-            inactive = {
-                a = {bg = "none", fg = colors.white, gui = "bold"},
-                b = {bg = "none", fg = colors.white},
-                c = {bg = "none", fg = colors.white}
+        -- Colours come from the active palette instead of being hardcoded, so the
+        -- statusline follows :Theme. Hardcoded cream (#e2cca9) was invisible on
+        -- the light theme's paper background.
+        local function palette_colors()
+            local p = require("colorscheme.palette").get(require("default.theme").current())
+            return {
+                black = p.bg0,
+                white = p.fg0,
+                red = p.red,
+                green = p.green,
+                blue = p.blue,
+                yellow = p.yellow,
+                orange = p.orange
             }
-        }
+        end
+
+        local function build_theme()
+            local colors = palette_colors()
+
+            local theme = {
+                normal = {
+                    a = {bg = "none", fg = colors.white, gui = "bold"},
+                    b = {bg = "none", fg = colors.white},
+                    c = {bg = "none", fg = colors.white}
+                },
+                insert = {
+                    a = {bg = "none", fg = colors.green, gui = "bold"},
+                    b = {bg = "none", fg = colors.green},
+                    c = {bg = "none", fg = colors.white}
+                },
+                visual = {
+                    a = {bg = "none", fg = colors.yellow, gui = "bold"},
+                    b = {bg = "none", fg = colors.yellow},
+                    c = {bg = "none", fg = colors.white}
+                },
+                replace = {
+                    a = {bg = "none", fg = colors.red, gui = "bold"},
+                    b = {bg = "none", fg = colors.red},
+                    c = {bg = "none", fg = colors.white}
+                },
+                command = {
+                    a = {bg = "none", fg = colors.orange, gui = "bold"},
+                    b = {bg = "none", fg = colors.orange},
+                    c = {bg = "none", fg = colors.white}
+                },
+                inactive = {
+                    a = {bg = "none", fg = colors.white, gui = "bold"},
+                    b = {bg = "none", fg = colors.white},
+                    c = {bg = "none", fg = colors.white}
+                }
+            }
+            return theme
+        end
+
+        local theme = build_theme()
 
         lualine.setup(
             {
@@ -151,6 +164,17 @@ return {
                 },
                 tabline = {},
                 extensions = {}
+            }
+        )
+
+        -- Re-theme on :Theme, so the statusline switches with the colourscheme.
+        vim.api.nvim_create_autocmd(
+            "ColorScheme",
+            {
+                group = vim.api.nvim_create_augroup("LualineFollowsTheme", {clear = true}),
+                callback = function()
+                    lualine.setup({options = {theme = build_theme()}})
+                end
             }
         )
     end
