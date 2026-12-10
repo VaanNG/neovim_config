@@ -96,7 +96,10 @@ M.fallback = {
         bg1 = "#ebdbb2",
         bg2 = "#d5c4a1",
         bg3 = "#bdae93",
-        bg4 = "#a89984",
+        -- Not the pure mirror of dark's bg4 (#a89984, gruvbox light4): paper needs
+        -- a darker line for the same perceived weight. #928374 gives borders a
+        -- 3.24:1 contrast here against dark's 3.03:1, where light4 managed 2.45.
+        bg4 = "#928374",
 
         fg0 = "#3c3836",
         fg1 = "#504945",
