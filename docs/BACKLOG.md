@@ -46,6 +46,12 @@ the doc without referencing anything else.
 
 *Completed tasks move here with a completion date.*
 
+### nvim follows the dotfiles `theme` command — 2026-12-10
+Startup mode is `NVIM_THEME`, else `~/.local/state/theme`, else dark. A
+`vim.uv.new_fs_event` watch on `~/.local/state/` applies later changes, so
+`theme light` switches every open nvim. `:Theme` / `<leader>tt` stay
+session-only; whether they should run `theme` too is left open (Van).
+
 ### Light theme to go with gruvbox dark — 2026-12-10
 Role-named palette (`lua/colorscheme/palette.lua`) and one shared highlight
 table (`lua/colorscheme/highlights.lua`) behind both `colors/gruvbox_dark.lua`
