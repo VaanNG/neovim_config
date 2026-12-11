@@ -9,6 +9,27 @@
 - nvim still reads only `gruvbox-dark` (`ROLE_FILES` unset); backlog step c moves it to the role files.
 - Branch from `master`, separate from the five 2026-12-11 branches; when both are merged, the CHANGELOG's top will need its entries put in date order.
 
+## 2026-12-11 — The terminal look: own/look, our first own plugin
+**Task:** Step a of the review (Van: "You can go ahead and start."): nvim in the terminal look approved in the loom ("Bring nvim into the terminal look", "as drawn", quiet float borders), built as our own plugin in the core tier.
+**Changes:**
+- `own/look/` (new), loaded by `lua/plugins/core/look.lua` with lazy `dir=`:
+  - `look.statusline`: one statusline (laststatus=3) on paper. The mode as text (normal muted, insert in the accent) or a stamp (visual blue, command yellow, replace red, terminal ink); `● rec @q` in orange while recording; the path faint and the file bold, `●` modified, `⊘` read-only; `on branch` and `+ ~ -` from gitsigns; `✗ n` and `! n` only when non-zero; filetype; the encoding only when not utf-8 or unix; `line:col` and `%`. Under 80 columns the directory, git counts and filetype go. `state()` reads nvim, `build(state)` is pure.
+  - `look.tabline`: the buffer row. The open buffer an ink stamp, the others names on `bg_dim`, a yellow `●` when modified, no lines, no `×`; parent directory when two names clash; `…` when the row overflows (the open buffer stays visible); tab pages on the right when there are several; left click opens, middle click closes.
+  - `look.buffers`: `:Bdelete[!] [N|name]` closes a buffer and keeps every window that showed it (alternate buffer, else the nearest listed, else an empty one). Replaces vim-bbye; `<leader>c` still calls it.
+  - `look.init`: the options the look owns (laststatus, showtabline, blank fillchars, `winborder=single`, `cursorline` with `cursorlineopt=number`, moved out of `lua/default/options.lua`); the cursor's line number stands out only in the split you are in; redraws on mode, recording, diagnostics, gitsigns and buffer changes.
+  - `look.highlights`: fallback links for every `Look*` group, so another colourscheme still draws a readable screen.
+- `lua/colorscheme/highlights.lua`: the look's colours from palette roles. `Look*` groups; `NormalNC` on `bg_dim` and `WinSeparator` blank on `bg_dim` (tmux's inactive panes and gutters); `StatusLine` on paper; `TabLine*` the strip and the stamp; `CursorLineNr` body text bold; diagnostic virtual text on the `*_bg` tints (as drawn in the sheets); floats are `bg1` cards even when transparent (`NormalFloat`, fzf-lua's and noice's windows, which linked to the transparent `Normal`); fzf-lua's selected row is `selection` on the card; `NotifyBackground` is the paper (was `#000000` in noice.lua: a dark flash on light); notify's borders `bg4`.
+- Square corners on every float: `winborder` plus oil (5 places), cmp's docs, fzf-lua, noice (cmdline popup, input, confirm, popup, popupmenu), the diagnostic float, which-key, and nvim-notify (its stage is wrapped, it has no option).
+- lualine, bufferline (and with it vim-bbye) to `lua/archive/`; which-key loses `<leader>b` pick and pin (Van's decision 5).
+- `tests/run.lua` and `Makefile`: `make test` runs every `own/*/tests/*_spec.lua` headless with no config (`-u NONE -i NONE`, the built-in palette), then the glyph check. 45 specs: statusline and buffer row rendered with `nvim_eval_statusline` (text and groups), `:Bdelete`, the options, the colours in dark and light, the fallback links.
+**Notes:**
+- Checked on screen in tmux on vanpc, rendered to pictures, dark and light, both tiers: splits, buffer row, statusline in normal, insert, command and recording, fzf-lua, which-key, noice's command line, a notification, oil, completion, the dashboard, Neogit's second tab, mouse clicks on the row. Not checked: kitty outside tmux (the look has no tmux branch, so nothing should differ), Termux, the Mac, a real LSP.
+- Contrast: every text colour added is at least 3.85:1 in both modes. The quiet borders on the new `bg1` cards are 2.38:1 (dark) and 2.68:1 (light), quieter than on the paper (3.03 and 3.24): Van's pick, flagged in the loom.
+- Notifications stay transparent, not `bg1` cards: nvim-notify sets `NormalNC:NONE` on its windows, so a card colour would cover only the cells with text. The spec's list of cards did not include them.
+- While fzf-lua is open the statusline shows the ink TERMINAL stamp and `fzf`, because fzf runs in a terminal buffer.
+- Two things in the sheets that the task note did not list and are built "as drawn": the bold line number of the cursor's line, and virtual text on the tints.
+- `:Lazy` will list lualine, bufferline and vim-bbye as unused until `:Lazy clean`.
+
 ## 2026-12-11 — What nvim is for now: reading and reviewing
 **Task:** Van, in the session: "I'm actually stilll not sure whatto use mason for. :D these days I don't code all that much, so i mainly use shells and reading markdowns." "I used to code a lot of python for data jobs and scriptings. These days AI write most of the codes". He agreed to moving markdown up and shrinking the LSP work.
 **Changes:**

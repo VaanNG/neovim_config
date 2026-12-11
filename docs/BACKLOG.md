@@ -7,20 +7,9 @@ Do not reorder without a reason. Do not add items without a reason.
 
 ## Active
 
-Phase 2 (VISION.md): our own look and plugins. The order of icons (done), the
-look, markdown, ansi and the dashboard is Van's (2026-12-11; markdown moved up
+Phase 2 (VISION.md): our own look and plugins. The order of icons and the look
+(both done), markdown, ansi and the dashboard is Van's (2026-12-11; markdown moved up
 the same day). The plan and his answers are in `docs/review-2026-12.md`.
-
-### 2. The terminal look: `own/look` in core
-**Why:** the look approved in the loom ("Bring nvim into the terminal look")
-reaches no tier today; lualine and bufferline are full-only.
-**Task:** the `own/` layout and test runner; statusline (laststatus=3, the
-mode colours, the macro in orange); the buffer row (ink stamp, yellow `●`, no
-lines, no `×`) and buffer close; splits with no lines, inactive on `bg_dim`;
-square floats with `bg4` borders; notify's background from the palette.
-lualine, bufferline and vim-bbye to `lua/archive/`; pick and pin dropped.
-**Done when:** the same look in minimal and full, dark and light, in and out of
-tmux, with headless tests.
 
 ### 3. Better markdown and images
 **Why:** reading markdown is most of what nvim is used for (Van, 2026-12-11:
@@ -108,6 +97,14 @@ branch, not a switch (Van kept noice, 2026-12-11).
 ## Archive
 
 *Completed tasks move here with a completion date.*
+
+### The terminal look: `own/look` in core — 2026-12-11
+Our first own plugin. Statusline (laststatus=3, mode stamps, the macro, git
+and diagnostics as the prompt), buffer row (ink stamp, yellow ●, no lines or
+×, clickable), `:Bdelete`, splits with no lines and the inactive one on
+`bg_dim`, floats as square `bg1` cards with `bg4` borders. Replaced lualine,
+bufferline and vim-bbye (archived). `make test`: 45 specs plus the glyph check.
+Branch `feat/look`.
 
 ### Icons and emoji in the one font — 2026-12-11
 `nvim -l tests/glyphs.lua` checks every glyph against JetBrains Mono NFM (30
