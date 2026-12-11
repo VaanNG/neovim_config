@@ -20,7 +20,7 @@ return {
                     DEBUG = "",
                     ERROR = "",
                     INFO = "",
-                    TRACE = "✎",
+                    TRACE = "󰏫", -- nf-md-pencil
                     WARN = ""
                 },
                 level = 2,
@@ -62,7 +62,7 @@ return {
                         search_up = {kind = "search", pattern = "^%?", icon = " ", lang = "regex"},
                         filter = {pattern = "^:%s*!", icon = "$", lang = "bash"},
                         lua = {pattern = {"^:%s*lua%s+", "^:%s*lua%s*=%s*", "^:%s*=%s*"}, icon = "", lang = "lua"},
-                        help = {pattern = "^:%s*he?l?p?%s+", icon = ""},
+                        help = {pattern = "^:%s*he?l?p?%s+", icon = "󰋗"}, -- nf-md-help_circle
                         input = {} -- Used by input()
                         -- lua = false, -- to disable a format, set to `false`
                     }

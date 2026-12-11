@@ -34,7 +34,7 @@ return {
         local filename = {
             "filename",
             path = 4,
-            icon = ""
+            icon = "󰧮" -- nf-md-file_document_outline
         }
 
         local mode = {
