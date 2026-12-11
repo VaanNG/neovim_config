@@ -1,5 +1,21 @@
 # Changelog
 
+## 2026-12-11 — Light theme visibility review and fixes
+**Task:** Van: "review the light theme on nvim. I'm noticing a few places where visibility is still not great like when using fzf lua window, the highlight FG is obscured inside the dark BG for example. Do a hollistic review and check visual using a way to screenshot." Tracked in the loom: task "Review the nvim light theme for visibility", thread `color-themes`.
+**Changes:**
+- `lua/plugins/full/fzf-lua.lua` — `fzf_colors["bg+"]` (the selected row) now reads `FzfLuaCursorLine` instead of `Normal`'s background. `Normal.bg` is `NONE` while the theme is transparent, so fzf-lua dropped the colour and fzf painted its own `#303030` bar under the dark light-mode text. Dark only worked because its text is light.
+- `lua/colorscheme/highlights.lua` — fzf-lua ships fixed neon colours made for dark (`#00fa9a`, `#ff82ab`, `#66cdaa`, `#8b2323`: 1.2 to 2:1 on the paper). Twelve `FzfLua*` groups (hint keys and text, live-grep query, `file:line:col`, buffer and tab markers) now come from palette roles.
+- `lua/plugins/full/bufferline.lua` — `highlights` is a function over the palette, re-run on every `ColorScheme`. It was two fixed hex values (`#c2df83` pale lime for the open buffer, `#bebebe` for the rest). The open buffer is now body-coloured, bold italic, with the accent green on its indicator.
+- `lua/colorscheme/highlights.lua` — `GitSignsStaged*` (plugin blended towards a background that is `NONE`: 1.9:1), `LspInlayHint`, `LspCodeLens(Separator)`, `ComplHint` and `PmenuExtra(Sel)` (fell back to the guide tint, 1.3 to 1.6:1) now use `fg3`/`fg2`; a small `blend()` helper makes the staged signs a quieter version of the unstaged ones.
+- `lua/colorscheme/highlights.lua` — Neogit's diff view is written from the palette (`green_bg`/`red_bg` tints, `blue`/`purple` for the focused hunk header). It derived from `Normal` too and fell back to neutral greys with a 2.4 to 2.9:1 hunk header.
+- `docs/theme-review/` — the screenshot driver (`launch.sh`, `keys.sh`, `shot.sh`) and the contrast audit (`audit.lua`, `dump.lua`), with a README, so the check can be repeated.
+**Notes:**
+- **Measured:** 804 groups with all plugins loaded; under 3:1 in light went from 76 to 47, in dark from 74 to 58. What is left is faint on purpose (`LineNr`, `NonText`, `Whitespace`, indent guides, `Conceal`, about 1.5 to 1.9:1, the same ratio as dark) or not shown (`EndOfBuffer`, `Nvim*` error groups, `FzfLuaBackdrop`, `GitSignsStaged*Ln/Nr/Cul` while `linehl`/`numhl` are off).
+- **Dark changes.** The earlier theme work held dark byte-identical; this does not, by 48 of 848 groups, all in plugin-owned or faint-text groups (bufferline 5, fzf-lua 12, gitsigns 6, Neogit 19, `Pmenu`/LSP faint text 6), none in syntax or core editor groups. Examples: fzf-lua's `#8b2323` hint text (about 2:1 on dark) becomes `orange`; the selected fzf row in dark is `bg1` (`#3c3836`) instead of fzf's `#303030`. Whether dark should share these fixes or stay exactly as it was is Van's decision (asked in the loom task); keeping dark exact would mean gating each fix on the mode, which gives up the one-table design. Reverting is one `git revert` per commit.
+- The `red_bg`/`green_bg` tints, unused in nvim until now, are used by the Neogit block.
+- Checked on screen in light and dark: fzf-lua (files, live_grep, git_commits), bufferline, which-key, completion (idle and selected), Noice command line, search, visual, diagnostics, Neogit status and diff, Oil, Lazy, diff mode, notifications. Not checked: the staged-sign colours with a real staged hunk, `StatusLineNC` in a split (lualine owns it), Mason.
+- `GitSignsStaged*Ln/Nr/Cul` are separate groups from the signs and are left alone; `git.lua` has `numhl = false` and `linehl = false`.
+
 ## 2026-12-10 — Gruvbox light theme and a manual dark/light switch
 **Task:** Add a light variant of the gruvbox dark colourscheme from the palette Van and the loom agent designed, keep the syntax mapping the same in both modes, read role-named palettes from the dotfiles when they exist, and add a manual switch. Dark must look as it does today.
 **Changes:**

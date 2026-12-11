@@ -46,6 +46,15 @@ the doc without referencing anything else.
 
 *Completed tasks move here with a completion date.*
 
+### Light theme visibility review — 2026-12-11
+Screenshot review of the light theme plus a contrast audit of all 804 highlight
+groups. Fixed: the fzf-lua selected row (dark text on fzf's own black bar),
+fzf-lua's neon dark defaults, bufferline's two dark-only hex values, staged git
+signs, faint LSP/completion text and Neogit's diff colours. Light 76 to 47
+groups under 3:1. Dark now differs in 48 plugin or faint-text groups (not
+byte-identical any more): Van to decide whether dark shares the fixes. Tooling
+in `docs/theme-review/`. Tracked in the loom (thread `color-themes`).
+
 ### nvim follows the dotfiles `theme` command — 2026-12-10
 Startup mode is `NVIM_THEME`, else `~/.local/state/theme`, else dark. A
 `vim.uv.new_fs_event` watch on `~/.local/state/` applies later changes, so
