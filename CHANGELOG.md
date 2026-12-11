@@ -22,7 +22,7 @@
 **Notes:**
 - Checked on screen (tmux on vanpc, light mode, `-i NONE`): the dashboard buttons and footer, all four diagnostic signs (set by hand; vanpc has no LSP server), the completion menu's Text icon, noice's help popup, fzf-lua git status and the grep prompt. Not checked: Termux, the Mac, a real LSP's completion kinds.
 - The sheets in the loom show the sign column as `E`, which is what nvim drew while the signs were broken. If Van prefers letters, or the look's `✗` and `!`, that is a four-line change.
-- BACKLOG.md is not touched here: its new order is on `docs/holistic-review`. Item 1 moves to the Archive once both are merged.
+- `fix/icons` sits on top of `docs/holistic-review` (both add CHANGELOG entries at the top; stacking avoids a conflict). Backlog item 1 moved to the Archive.
 ## 2026-12-11 — Van's answers to the review; VISION and backlog for phase 2
 **Task:** Record Van's answers to the review's twelve decisions (ticked in the loom task) and apply the two that change docs: VISION.md as proposed and the backlog in his order.
 **Changes:**

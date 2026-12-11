@@ -10,19 +10,6 @@ Do not reorder without a reason. Do not add items without a reason.
 Phase 2 (VISION.md): our own look and plugins. The order of 1 to 4 is Van's
 (2026-12-11); the plan and his answers are in `docs/review-2026-12.md`.
 
-### 1. Icons and emoji in the one font
-**Why:** 18 icon uses (16 code points), noice's `✎` and three emoji are not in
-JetBrains Mono NFM, the font on every machine, so they draw as boxes. Measured
-with `fc-query`.
-**Task:**
-- cmp's 12 kinds, noice's help icon and `✎`, alpha's 3 buttons and `🟢`
-  (until the dashboard is ours), fzf-lua's grep prompt; lualine is skipped
-  (task 2 removes it)
-- fzf-lua's git status in the prompt's symbols and colours (`+ ~ - ? ≠ »`)
-- diagnostic icons through `vim.diagnostic.config` (`sign_define` is not read on 0.12)
-- a script that checks every glyph against the font
-**Done when:** the script finds nothing missing in `lua/`.
-
 ### 2. The terminal look: `own/look` in core
 **Why:** the look approved in the loom ("Bring nvim into the terminal look")
 reaches no tier today; lualine and bufferline are full-only.
@@ -111,6 +98,13 @@ for him there first. Full tier.
 ## Archive
 
 *Completed tasks move here with a completion date.*
+
+### Icons and emoji in the one font — 2026-12-11
+`nvim -l tests/glyphs.lua` checks every glyph against JetBrains Mono NFM (30
+missing on master, 0 after). cmp's kinds are VS Code's codicons; diagnostic
+signs go through `vim.diagnostic.config` (they never showed on 0.12); noice,
+alpha and lualine icons replaced; emoji gone; fzf-lua's git status uses the
+prompt's symbols. Branch `fix/icons`.
 
 ### Light theme visibility review — 2026-12-11
 Screenshot review of the light theme plus a contrast audit of all 804 highlight
