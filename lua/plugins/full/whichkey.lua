@@ -44,7 +44,7 @@ return {
                 scroll_up = "<c-u>" -- binding to scroll up inside the popup
             },
             win = {
-                border = "rounded", -- none, single, double, shadow
+                border = "single", -- square, as every float (the terminal look)
                 -- margin = {1, 0, 1, 0}, -- extra window margin [top, right, bottom, left]
                 -- padding = {2, 2, 2, 2}, -- extra window padding [top, right, bottom, left]
                 bo = {},
@@ -87,11 +87,7 @@ return {
             { "<leader>h", "<cmd>nohlsearch<CR>", desc = "No Highlight", nowait = true, remap = false },
             { "<leader>q", "<cmd>q!<CR>", desc = "Quit", nowait = true, remap = false },
             { "<leader>w", "<cmd>w!<CR>", desc = "Save", nowait = true, remap = false },
-            { "<leader>c", "<cmd>Bdelete!<CR>", desc = "Close Buffer", nowait = true, remap = false },
-
-            { "<leader>b", group = "Bufferline", nowait = true, remap = false },
-            { "<leader>bf", "<cmd>BufferLinePick<cr>", desc = "Pick Buffer", nowait = true, remap = false },
-            { "<leader>bp", "<cmd>BufferLineTogglePin<cr>", desc = "Pin Buffer", nowait = true, remap = false },
+            { "<leader>c", "<cmd>Bdelete!<CR>", desc = "Close Buffer", nowait = true, remap = false }, -- :Bdelete is own/look's
             
             { "<leader>f", group = "Fuzzy Finder", nowait = true, remap = false },
             { "<leader>fF", "<cmd>FzfLua live_grep<cr>", desc = "Find text", nowait = true, remap = false },
