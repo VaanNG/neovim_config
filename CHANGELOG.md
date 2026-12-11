@@ -9,6 +9,16 @@
 - nvim still reads only `gruvbox-dark` (`ROLE_FILES` unset); backlog step c moves it to the role files.
 - Branch from `master`, separate from the five 2026-12-11 branches; when both are merged, the CHANGELOG's top will need its entries put in date order.
 
+## 2026-12-11 — What nvim is for now: reading and reviewing
+**Task:** Van, in the session: "I'm actually stilll not sure whatto use mason for. :D these days I don't code all that much, so i mainly use shells and reading markdowns." "I used to code a lot of python for data jobs and scriptings. These days AI write most of the codes". He agreed to moving markdown up and shrinking the LSP work.
+**Changes:**
+- `docs/VISION.md`: the use context says nvim is for reading and reviewing (the code agents write: diffs, Neogit, search; markdown) more than writing; hand-written code is occasional.
+- `docs/BACKLOG.md`: "Better markdown and images" moves from Future to Active, right after the look; the LSP item becomes "no Mason, no warnings"; items renumbered.
+- `docs/review-2026-12.md`: his words and what follows from them.
+**Notes:**
+- Branch `docs/use-context` sits on top of `fix/icons`, which sits on `docs/holistic-review`: merging `docs/use-context` brings all three.
+- The markdown task's open questions (which markdown; images inline or on demand) are still Van's, in the loom.
+
 ## 2026-12-11 — Icons and emoji in the one font
 **Task:** Step b of the review (Van's order: b, a, c, d): icons missing from JetBrains Mono Nerd Font Mono, the font on every machine, and the emoji; fzf-lua's git status in the prompt's symbols and colours.
 **Changes:**
