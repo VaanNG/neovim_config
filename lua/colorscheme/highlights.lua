@@ -55,20 +55,28 @@ local function build(P, opts)
         CursorIM      = { fg = P.bg0, bg = P.fg0 },
         CursorColumn  = { bg = P.cursorline },
         CursorLine    = { bg = P.cursorline },
-        CursorLineNr  = { fg = P.yellow, bg = P.bg1 },
+        -- The cursor's line number in body text, bold; 'cursorlineopt' is
+        -- "number", so the line itself is not painted (the terminal look).
+        CursorLineNr  = { fg = P.fg0, bold = true },
         LineNr        = { fg = P.bg3 },
         SignColumn    = { bg = bg },
         FoldColumn    = { fg = P.fg3 },
         Folded        = { fg = P.fg3, bg = P.bg1 },
-        VertSplit     = { fg = P.bg4, bg = bg },
-        WinSeparator  = { fg = P.bg4, bg = bg },
-        StatusLine    = { fg = P.fg1, bg = P.bg1 },
-        StatusLineNC  = { fg = P.bg3, bg = P.cursorline },
+        -- The terminal look: splits have no lines. The split you are not in
+        -- sits back on bg_dim, as tmux's inactive panes, and so does the blank
+        -- separator column (fillchars), as tmux's gutters.
+        NormalNC      = { fg = P.fg0, bg = P.bg_dim },
+        VertSplit     = { fg = P.bg_dim, bg = P.bg_dim },
+        WinSeparator  = { fg = P.bg_dim, bg = P.bg_dim },
+        -- One statusline on paper, no fill: inside tmux the only bar is tmux's.
+        StatusLine    = { fg = P.fg0, bg = bg },
+        StatusLineNC  = { fg = P.fg2, bg = bg },
         WinBar        = { fg = P.fg1, bg = bg },
         WinBarNC      = { fg = P.bg3, bg = bg },
-        TabLine       = { fg = P.bg3, bg = P.bg1 },
-        TabLineFill   = { fg = P.bg4, bg = P.bg1 },
-        TabLineSel    = { fg = P.fg2, bg = P.bg0 },
+        -- The buffer row: names on the dim strip, the open one an ink stamp.
+        TabLine       = { fg = P.fg1, bg = P.bg_dim },
+        TabLineFill   = { fg = P.fg1, bg = P.bg_dim },
+        TabLineSel    = { fg = P.bg0, bg = P.fg0, bold = true },
         Pmenu         = { fg = P.fg1, bg = P.bg1 },
         PmenuSel      = { fg = P.fg0, bg = P.selection, bold = true },
         PmenuSbar     = { bg = P.bg2 },
@@ -179,10 +187,11 @@ local function build(P, opts)
         DiagnosticUnderlineWarn  = { sp = P.yellow, undercurl = true },
         DiagnosticUnderlineInfo  = { sp = P.blue, undercurl = true },
         DiagnosticUnderlineHint  = { sp = P.aqua, undercurl = true },
-        DiagnosticVirtualTextError = { fg = P.red, bg = P.bg1 },
-        DiagnosticVirtualTextWarn  = { fg = P.yellow, bg = P.bg1 },
-        DiagnosticVirtualTextInfo  = { fg = P.blue, bg = P.bg1 },
-        DiagnosticVirtualTextHint  = { fg = P.aqua, bg = P.bg1 },
+        -- On the tints of their colour (the terminal look's sheets).
+        DiagnosticVirtualTextError = { fg = P.red, bg = P.red_bg },
+        DiagnosticVirtualTextWarn  = { fg = P.yellow, bg = P.yellow_bg },
+        DiagnosticVirtualTextInfo  = { fg = P.blue, bg = P.blue_bg },
+        DiagnosticVirtualTextHint  = { fg = P.aqua, bg = P.green_bg },
         DiagnosticFloatingError = { fg = P.red },
         DiagnosticFloatingWarn  = { fg = P.yellow },
         DiagnosticFloatingInfo  = { fg = P.blue },
@@ -355,9 +364,16 @@ local function build(P, opts)
         TelescopeMatching     = { fg = P.yellow, bold = true },
         TelescopeSelection    = { fg = P.fg0, bg = P.bg1 },
         TelescopeTitle        = { fg = P.orange, bold = true },
-        FzfLuaBorder          = { fg = P.bg4 },
-        FzfLuaTitle           = { fg = P.orange, bold = true },
-        FzfLuaCursorLine      = { bg = P.bg1 },
+        -- fzf-lua links its window to Normal, which is transparent; the look
+        -- makes it a bg1 card like every float.
+        FzfLuaNormal          = { fg = P.fg0, bg = float_bg },
+        FzfLuaBorder          = { fg = P.bg4, bg = float_bg },
+        FzfLuaTitle           = { fg = P.orange, bg = float_bg, bold = true },
+        FzfLuaPreviewNormal   = { fg = P.fg0, bg = float_bg },
+        FzfLuaPreviewBorder   = { fg = P.bg4, bg = float_bg },
+        FzfLuaPreviewTitle    = { fg = P.orange, bg = float_bg, bold = true },
+        -- the selected row; fzf-lua's window is a bg1 card, so one step more
+        FzfLuaCursorLine      = { bg = P.selection },
         -- fzf-lua ships fixed neon colours made for a dark background (#00fa9a,
         -- #ff82ab, #66cdaa, #8b2323...) that are 1.2 to 2:1 on the light paper.
         -- Naming them here makes them follow the palette in both modes.
@@ -382,8 +398,14 @@ local function build(P, opts)
         WhichKeyDesc      = { fg = P.fg0 },
         WhichKeyGroup     = { fg = P.accent },
         WhichKeySeparator = { fg = P.bg3 },
-        NoiceCmdlinePopupBorder = { fg = P.bg4 },
-        NoiceCmdlinePopupTitle  = { fg = P.orange, bold = true },
+        -- noice links its popups to Normal (transparent): bg1 cards instead,
+        -- with the quiet border for search too.
+        NoiceCmdlinePopup       = { fg = P.fg0, bg = float_bg },
+        NoiceCmdlinePopupBorder = { fg = P.bg4, bg = float_bg },
+        NoiceCmdlinePopupBorderSearch = { fg = P.bg4, bg = float_bg },
+        NoiceCmdlinePopupTitle  = { fg = P.orange, bg = float_bg, bold = true },
+        NoiceConfirm            = { fg = P.fg0, bg = float_bg },
+        NoiceConfirmBorder      = { fg = P.bg4, bg = float_bg },
         NoiceCmdlineIcon        = { fg = P.accent },
 
         -------------------------------------------------------------------------
@@ -438,11 +460,15 @@ local function build(P, opts)
         -------------------------------------------------------------------------
         -- Plugins: Notify
         -------------------------------------------------------------------------
-        NotifyERRORBorder = { fg = P.red },
-        NotifyWARNBorder  = { fg = P.yellow },
-        NotifyINFOBorder  = { fg = P.blue },
-        NotifyDEBUGBorder = { fg = P.fg3 },
-        NotifyTRACEBorder = { fg = P.purple },
+        -- Quiet borders, as every float (Van's pick); the level shows in the
+        -- icon and the title. Notifications stay transparent, not bg1 cards:
+        -- nvim-notify sets NormalNC:NONE on its windows, so a card colour
+        -- would cover only the cells with text.
+        NotifyERRORBorder = { fg = P.bg4 },
+        NotifyWARNBorder  = { fg = P.bg4 },
+        NotifyINFOBorder  = { fg = P.bg4 },
+        NotifyDEBUGBorder = { fg = P.bg4 },
+        NotifyTRACEBorder = { fg = P.bg4 },
         NotifyERRORIcon   = { fg = P.red },
         NotifyWARNIcon    = { fg = P.yellow },
         NotifyINFOIcon    = { fg = P.blue },
@@ -453,6 +479,46 @@ local function build(P, opts)
         NotifyINFOTitle   = { fg = P.blue },
         NotifyDEBUGTitle  = { fg = P.fg3 },
         NotifyTRACETitle  = { fg = P.purple },
+        -- What notify fades from while the background is transparent. Its
+        -- default was #000000: a dark flash on the light paper.
+        NotifyBackground  = { bg = P.bg0 },
+
+        -------------------------------------------------------------------------
+        -- look (own/look): the statusline and the buffer row
+        -------------------------------------------------------------------------
+        -- The mode: resting states as text, the others as stamps (reversed
+        -- text, as tmux's): visual blue, command yellow, replace red, terminal ink.
+        LookModeNormal   = { fg = P.fg2, bg = bg, bold = true },
+        LookModeInsert   = { fg = P.accent, bg = bg, bold = true },
+        LookModeVisual   = { fg = P.bg0, bg = P.blue, bold = true },
+        LookModeCommand  = { fg = P.bg0, bg = P.yellow, bold = true },
+        LookModeReplace  = { fg = P.bg0, bg = P.red, bold = true },
+        LookModeTerminal = { fg = P.bg0, bg = P.fg0, bold = true },
+        LookRecording    = { fg = P.orange, bg = bg, bold = true },
+        -- The file, as the prompt shows a path.
+        LookPath         = { fg = P.fg2, bg = bg },
+        LookFile         = { fg = P.fg0, bg = bg, bold = true },
+        LookModified     = { fg = P.yellow, bg = bg, bold = true },
+        LookReadonly     = { fg = P.red, bg = bg },
+        LookGitOn        = { fg = P.fg3, bg = bg },
+        LookGitBranch    = { fg = P.fg1, bg = bg },
+        LookGitAdded     = { fg = P.green, bg = bg },
+        LookGitChanged   = { fg = P.yellow, bg = bg },
+        LookGitRemoved   = { fg = P.yellow, bg = bg },
+        LookError        = { fg = P.red, bg = bg, bold = true },
+        LookWarn         = { fg = P.yellow, bg = bg, bold = true },
+        LookFiletype     = { fg = P.fg2, bg = bg },
+        LookEncoding     = { fg = P.fg2, bg = bg },
+        LookPosition     = { fg = P.fg0, bg = bg, bold = true },
+        LookPercent      = { fg = P.fg3, bg = bg },
+        -- The buffer row on the dim strip; the open buffer is TabLineSel's stamp.
+        LookTabFill      = { fg = P.fg1, bg = P.bg_dim },
+        LookTab          = { fg = P.fg1, bg = P.bg_dim },
+        LookTabSel       = { fg = P.bg0, bg = P.fg0, bold = true },
+        LookTabModified  = { fg = P.yellow, bg = P.bg_dim, bold = true },
+        LookTabMore      = { fg = P.fg3, bg = P.bg_dim },
+        LookTabPage      = { fg = P.fg2, bg = P.bg_dim },
+        LookTabPageSel   = { fg = P.fg0, bg = P.bg_dim, bold = true },
     }
 
     return groups
@@ -477,7 +543,9 @@ function M.apply(P, opts)
         P,
         {
             bg = transparent and "NONE" or P.bg0,
-            float_bg = transparent and "NONE" or P.cursorline
+            -- Floats are cards, as tmux's popups (the terminal look), so they
+            -- keep bg1 even when the editor is transparent.
+            float_bg = P.bg1
         }
     )
 
