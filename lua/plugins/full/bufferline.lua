@@ -12,16 +12,24 @@ return {
             return
         end
         bufferline.setup {
-            highlights = {
-                buffer_selected = {
-                    fg = "#c2df83",
-                    bold = true,
-                    italic = true
-                },
-                background = {
-                    fg = "#bebebe"
+            -- A function, so the colours come from the active palette and are
+            -- worked out again on every :colorscheme (bufferline calls it on
+            -- ColorScheme). They were two fixed hex values picked for the dark
+            -- background: a pale lime that all but vanished on the light paper.
+            -- What this returns is merged over bufferline's own derived colours.
+            highlights = function()
+                local p = require("colorscheme.palette").get(require("default.theme").current())
+                return {
+                    -- the open buffer: body text colour, strongest on the bar
+                    buffer_selected = {fg = p.fg0, bold = true, italic = true},
+                    -- buffers not open, and ones showing in another split
+                    background = {fg = p.fg2},
+                    buffer_visible = {fg = p.fg1},
+                    -- the green marks the open buffer instead of colouring its name
+                    indicator_selected = {fg = p.accent},
+                    tab_selected = {fg = p.fg0, bold = true}
                 }
-            },
+            end,
             options = {
                 mode = "buffers",
                 truncate_names = true,
