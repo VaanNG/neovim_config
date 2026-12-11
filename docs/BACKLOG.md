@@ -7,8 +7,9 @@ Do not reorder without a reason. Do not add items without a reason.
 
 ## Active
 
-Phase 2 (VISION.md): our own look and plugins. The order of 1 to 4 is Van's
-(2026-12-11); the plan and his answers are in `docs/review-2026-12.md`.
+Phase 2 (VISION.md): our own look and plugins. The order of icons (done), the
+look, markdown, ansi and the dashboard is Van's (2026-12-11; markdown moved up
+the same day). The plan and his answers are in `docs/review-2026-12.md`.
 
 ### 2. The terminal look: `own/look` in core
 **Why:** the look approved in the loom ("Bring nvim into the terminal look")
@@ -21,7 +22,17 @@ lualine, bufferline and vim-bbye to `lua/archive/`; pick and pin dropped.
 **Done when:** the same look in minimal and full, dark and light, in and out of
 tmux, with headless tests.
 
-### 3. `theme ansi`, and the theme becomes `own/theme`
+### 3. Better markdown and images
+**Why:** reading markdown is most of what nvim is used for (Van, 2026-12-11:
+"these days I don't code all that much, so i mainly use shells and reading
+markdowns"). After the look, so it takes the look's colours.
+**Task:** plan first and show Van; the loom task "Better markdown and images in
+nvim" has his open questions (which markdown: repos or the loom's notes; images
+inline or on demand). Full tier. marksman (a markdown language server that
+follows `[[wikilinks]]`) is one option to weigh.
+**Done when:** decided in the plan.
+
+### 4. `theme ansi`, and the theme becomes `own/theme`
 **Why:** `theme ansi` writes `ansi` to the state file and nvim falls back to
 gruvbox dark, painting over the terminal's colours. The move: Van's decision 3.
 **Task:** `ansi` turns `termguicolors` off and maps roles to the terminal's 16
@@ -29,26 +40,29 @@ gruvbox dark, painting over the terminal's colours. The move: Van's decision 3.
 names; `ROLE_FILES` to the dotfiles' `dark`/`light`.
 **Done when:** `theme ansi` gives nvim the terminal's own colours.
 
-### 4. The dashboard: `own/dashboard` in full
+### 5. The dashboard: `own/dashboard` in full
 **Why:** alpha's art and emoji are being replaced (Van, in the loom).
 **Task:** build once Van has picked the art in the loom task; the sky follows
 tmux's rule; no emoji. alpha to `lua/archive/`.
 **Done when:** the picked art, coloured, in dark and light.
 
-### 5. Small decided changes
+### 6. Small decided changes
 **Why:** Van's answers to the review (4, 8, 9).
 **Task:** track `lazy-lock.json`; drop Comment.nvim for the built-in `gc`;
 fzf-lua into core when `fzf` is installed, its config trimmed to the changes.
 **Done when:** each is its own small branch, merged.
 
-### 6. LSP on nvim's own `vim.lsp.enable`
-**Why:** no server is installed on vanpc, so full warns on every Lua file;
-lspconfig's `setup()` is the old way. Van: a server only when installed, no
-Mason, LSP stays in full.
-**Task:** enable a server only when its binary is on PATH; drop Mason.
-**Done when:** no warning on a machine without servers; an installed server attaches.
+### 7. LSP: no Mason, no warnings
+**Why:** no server is installed on vanpc, so full warns on every Lua file, and
+Van codes little now (Python and SQL rarely; SQL mostly in DBeaver). Mason has
+installed nothing; mise already installs tools on every machine. Van: "I'm
+actually stilll not sure whatto use mason for."
+**Task:** drop Mason; `vim.lsp.enable` a server only when its binary is on
+PATH, so nothing warns. A server, if ever wanted, comes from mise like any
+other tool.
+**Done when:** no warning on a machine without servers.
 
-### 7. Audit and clean up keymaps
+### 8. Audit and clean up keymaps
 **Why:** `whichkey.lua` contains deprecated Neovim API calls
 (`vim.lsp.diagnostic.goto_next/prev`, `LspInstallInfo`), and every leader key
 is defined inside which-key, so the minimal tier gets none of them.
@@ -61,7 +75,7 @@ is defined inside which-key, so the minimal tier gets none of them.
 **Done when:** No deprecated API calls remain, keymaps reflect actual usage,
 and core's leader keys work in minimal.
 
-### 8. Update README
+### 9. Update README
 **Why:** Currently just ASCII art and a plugin list. Should reflect
 the two-tier structure, our own plugins, and point to docs/.
 **Task:**
@@ -73,25 +87,21 @@ the two-tier structure, our own plugins, and point to docs/.
 
 ## Future
 
-### 9. Document LSP setup process for minimal tier
+### 10. Document LSP setup process for minimal tier
 **Why:** Minimal is LSP-free by default, but adding one should be
 repeatable and documented — not archaeology.
 **Task:** Write a clear, tested process for adding a language server
-to a minimal install. Location TBD. Builds on task 6.
+to a minimal install. Location TBD. Builds on task 7.
 **Done when:** Van can add an LSP to a fresh minimal install by following
 the doc without referencing anything else.
 
-### 10. Trim oil and gitsigns to their real changes
+### 11. Trim oil and gitsigns to their real changes
 **Why:** both configs restate the defaults (oil: 290 lines).
 
-### 11. Experiments: native completion, `ui2`
+### 12. Experiments: native completion, `ui2`
 **Why:** nvim 0.12's `'autocomplete'` and `vim.lsp.completion` could replace
 cmp and its four sources; `ui2` could replace noice. Both are worth a try on a
 branch, not a switch (Van kept noice, 2026-12-11).
-
-### 12. Better markdown and images
-**Why:** Van, in the loom ("Better markdown and images in nvim"): open questions
-for him there first. Full tier.
 
 ---
 
