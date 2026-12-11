@@ -16,7 +16,7 @@ return {
                     -- to manually draw the border characters around the preview
                     -- window, can be set to 'false' to remove all borders or to
                     -- 'none', 'single', 'double', 'thicc' or 'rounded' (default)
-                    border = {"╭", "─", "╮", "│", "╯", "─", "╰", "│"},
+                    border = "single",
                     fullscreen = false, -- start fullscreen?
                     -- highlights should optimally be set by the colorscheme using
                     -- FzfLuaXXX highlights. If your colorscheme doesn't set these
@@ -142,7 +142,7 @@ return {
                 -- fzf '--color=' options (optional)
                 fzf_colors = {
                     ["fg"]          = { "fg", "Normal" },
-                    ["bg"]          = { "bg", "Normal" },
+                    ["bg"]          = { "bg", "FzfLuaNormal" },
                     ["hl"]          = { "fg", "String" },
                     ["fg+"]         = { "fg", "Normal" },
                     -- The selected row. This was read from Normal's background, which is
@@ -157,7 +157,7 @@ return {
                     ["marker"]      = { "fg", "String" },
                     ["spinner"]     = { "fg", "String" },
                     ["header"]      = { "fg", "Comment" },
-                    ["gutter"]      = { "bg", "Normal" },
+                    ["gutter"]      = { "bg", "FzfLuaNormal" },
                 },
                 previewers = {
                     cat = {

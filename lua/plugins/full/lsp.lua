@@ -24,7 +24,7 @@ return {
         underline = true,
         severity_sort = true,
         float = {
-          border = "rounded",
+          border = "single",
           source = "always",
         },
       })

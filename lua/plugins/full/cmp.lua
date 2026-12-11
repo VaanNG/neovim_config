@@ -136,7 +136,7 @@ return {
             },
             window = {
                 documentation = {
-                    border = {"╭", "─", "╮", "│", "╯", "─", "╰", "│"}
+                    border = "single"
                 }
             }
         }
