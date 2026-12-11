@@ -328,6 +328,21 @@ local function build(P, opts)
         FzfLuaBorder          = { fg = P.bg4 },
         FzfLuaTitle           = { fg = P.orange, bold = true },
         FzfLuaCursorLine      = { bg = P.bg1 },
+        -- fzf-lua ships fixed neon colours made for a dark background (#00fa9a,
+        -- #ff82ab, #66cdaa, #8b2323...) that are 1.2 to 2:1 on the light paper.
+        -- Naming them here makes them follow the palette in both modes.
+        FzfLuaHeaderBind      = { fg = P.green },            -- <ctrl-r> in the hint line
+        FzfLuaHeaderText      = { fg = P.orange },           -- the words after it
+        FzfLuaLivePrompt      = { fg = P.purple },           -- the live_grep query
+        FzfLuaLiveSym         = { fg = P.purple },
+        FzfLuaPathLineNr      = { fg = P.green },            -- file:LINE:col in grep
+        FzfLuaPathColNr       = { fg = P.aqua },
+        FzfLuaBufNr           = { fg = P.aqua },
+        FzfLuaBufId           = { fg = P.fg3 },
+        FzfLuaBufFlagCur      = { fg = P.red },
+        FzfLuaBufFlagAlt      = { fg = P.blue },
+        FzfLuaTabMarker       = { fg = P.green, bold = true },
+        FzfLuaTabTitle        = { fg = P.aqua, bold = true },
 
         -------------------------------------------------------------------------
         -- Plugins: WhichKey / Noice

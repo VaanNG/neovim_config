@@ -145,7 +145,11 @@ return {
                     ["bg"]          = { "bg", "Normal" },
                     ["hl"]          = { "fg", "String" },
                     ["fg+"]         = { "fg", "Normal" },
-                    ["bg+"]         = { "bg", "Normal" },
+                    -- The selected row. This was read from Normal's background, which is
+                    -- NONE while the theme is transparent, so fzf-lua dropped it and fzf
+                    -- painted its own near-black bar under the dark light-mode text.
+                    -- FzfLuaCursorLine is set by the colourscheme and always has a colour.
+                    ["bg+"]         = { "bg", "FzfLuaCursorLine" },
                     ["hl+"]         = { "fg", "String" },
                     ["info"]        = { "fg", "Normal" },
                     ["prompt"]      = { "fg", "Normal" },
