@@ -9,6 +9,17 @@
 - nvim still reads only `gruvbox-dark` (`ROLE_FILES` unset); backlog step c moves it to the role files.
 - Branch from `master`, separate from the five 2026-12-11 branches; when both are merged, the CHANGELOG's top will need its entries put in date order.
 
+## 2026-12-11 — Van's answers to the review; VISION and backlog for phase 2
+**Task:** Record Van's answers to the review's twelve decisions (ticked in the loom task) and apply the two that change docs: VISION.md as proposed and the backlog in his order.
+**Changes:**
+- `docs/review-2026-12.md`: his answers. Build order b → a → c → d; own plugins in `own/<name>/` with lazy `dir=`; Comment.nvim, pick and pin dropped; noice kept; LSP on `vim.lsp.enable`; fzf-lua into core; `lazy-lock.json` tracked.
+- `docs/VISION.md`: the machines, terminals, font and `theme` as they are; principle 6 (built-in first, then our own, then borrowed); a section on our own plugins; a phase 2 exit condition next to phase 1.
+- `docs/BACKLOG.md`: icons, look, ansi with the theme move, dashboard on top in that order, then the other decided items; the keymap audit and README kept, widened.
+**Notes:**
+- Decision 3 (the theme): Van wrote "Moving it is fine as long as it makes sense long term for managging and consistency." I judged that it does and planned the move into step c; the module names stay, so nothing that uses them changes.
+- Decision 7: Mason and "core may enable" were left unticked, read as no Mason and LSP in full only. Van to correct if that is wrong.
+- Decision 11 (where minimal runs) is open.
+
 ## 2026-12-11 — Holistic review and the plan for our own plugins
 **Task:** Van: "now that it is easy to develop our own custom plugin for nvim. We can start maintaining our own plugins inside nvim to make it do exactly what we want. [...] That would require a hollistic review of the whole current setup". Step 1 of the loom's brief: review every plugin and file and plan, show Van before building. Tracked in the loom: task "Review the whole nvim setup and plan our own plugins", thread `nvim`.
 **Changes:** `docs/review-2026-12.md` (new): every plugin and file in core and full with its cost, use and a verdict; the own plugins (`look` in core replacing lualine, bufferline and vim-bbye; `dashboard` in full replacing alpha; the theme already ours); where they live (this repo, plugin-shaped, lazy `dir=`), how they are tested (headless, `nvim_eval_statusline`, a glyph check) and how they fit the tiers; the build order; a proposed VISION.md update; twelve decisions for Van. No config file changed.
