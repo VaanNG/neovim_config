@@ -38,15 +38,20 @@ vim.api.nvim_create_autocmd("FileType", {
     end,
 })
 
--- Markdown settings
--- vim.api.nvim_create_augroup("_markdown", { clear = true })
--- vim.api.nvim_create_autocmd("FileType", {
---     group = "_markdown",
---     pattern = "markdown",
---     callback = function()
---         vim.opt_local.wrap = true
---     end,
--- })
+-- Markdown settings: wrap, as Obsidian does. Notes written in Obsidian keep a
+-- paragraph on one line (the loom: 7% of lines over 100 characters, and they
+-- are the paragraphs), so without wrap they run off the screen. breakindent
+-- keeps a wrapped list item under its text. linebreak (options.lua) breaks
+-- at words.
+vim.api.nvim_create_augroup("_markdown", { clear = true })
+vim.api.nvim_create_autocmd("FileType", {
+    group = "_markdown",
+    pattern = "markdown",
+    callback = function()
+        vim.opt_local.wrap = true
+        vim.opt_local.breakindent = true
+    end,
+})
 
 -- Auto resize
 vim.api.nvim_create_augroup("_auto_resize", { clear = true })
