@@ -7,19 +7,9 @@ Do not reorder without a reason. Do not add items without a reason.
 
 ## Active
 
-Phase 2 (VISION.md): our own look and plugins. The order of icons and the look
-(both done), markdown, ansi and the dashboard is Van's (2026-12-11; markdown moved up
+Phase 2 (VISION.md): our own look and plugins. The order of icons, the look and
+markdown (all done), ansi and the dashboard is Van's (2026-12-11; markdown moved up
 the same day). The plan and his answers are in `docs/review-2026-12.md`.
-
-### 3. Better markdown and images
-**Why:** reading markdown is most of what nvim is used for (Van, 2026-12-11:
-"these days I don't code all that much, so i mainly use shells and reading
-markdowns"). After the look, so it takes the look's colours.
-**Task:** plan first and show Van; the loom task "Better markdown and images in
-nvim" has his open questions (which markdown: repos or the loom's notes; images
-inline or on demand). Full tier. marksman (a markdown language server that
-follows `[[wikilinks]]`) is one option to weigh.
-**Done when:** decided in the plan.
 
 ### 4. `theme ansi`, and the theme becomes `own/theme`
 **Why:** `theme ansi` writes `ansi` to the state file and nvim falls back to
@@ -97,6 +87,15 @@ branch, not a switch (Van kept noice, 2026-12-11).
 ## Archive
 
 *Completed tasks move here with a completion date.*
+
+### Better markdown and images — 2026-12-11
+The markdown view, toggled per note with `<leader>m`, like Obsidian's Live
+Preview (render-markdown.nvim, palette colours); markdown wraps; images drawn
+in kitty by snacks.nvim's image module; our second own plugin, `own/vault`:
+Obsidian's `[[links]]` followed with `gf` and `![[embeds]]` found as Obsidian
+finds them (1865 of the loom's 1887 links resolve; the rest are missing notes
+or examples). Images not yet seen in kitty; ImageMagick still to install.
+Branch `feat/markdown`.
 
 ### The terminal look: `own/look` in core — 2026-12-11
 Our first own plugin. Statusline (laststatus=3, mode stamps, the macro, git

@@ -9,6 +9,24 @@
 - nvim still reads only `gruvbox-dark` (`ROLE_FILES` unset); backlog step c moves it to the role files.
 - Branch from `master`, separate from the five 2026-12-11 branches; when both are merged, the CHANGELOG's top will need its entries put in date order.
 
+## 2026-12-11 — Markdown: a view that toggles like Obsidian's, images, and Obsidian's links
+**Task:** Backlog "Better markdown and images", planned in the loom and ticked by Van: a toggle "like in Obsidian"; Live Preview; per note; on when a file opens; images inline where the terminal can draw them, with ImageMagick; and the loom's `[[links]]` and `![[embeds]]`, because Van reads the loom in nvim on machines without Obsidian ("a non graphical debian server").
+**Changes:**
+- `lua/plugins/full/markdown.lua` (new): render-markdown.nvim, lazy on markdown. `<leader>m` toggles the view for the buffer; on when a file opens. Live Preview: drawn in every mode while the cursor's line stays raw (`render_modes = true` with the plugin's anti-conceal; its default `{n, c, t}` turned the whole note raw while typing). Off is the plain text (`conceallevel` 0, not the global 1, which left a blank for each `` ` `` and `*`). No heading bars and no signs (as Obsidian; the sign column is for state); code blocks are cards sized to their content; html and latex off (they need parsers we do not install; none of the loom's 1035 notes has an HTML comment).
+- `lua/colorscheme/highlights.lua`: `RenderMarkdownCode`/`CodeInline` on `bg1`, the bullet in the list colour, table lines `bg4`; everything else falls back to the `@markup` groups, so the view and the text share colours.
+- `lua/default/autocommands.lua`: markdown wraps (with `breakindent`), Van's own commented-out block switched back on. Obsidian keeps a paragraph on one line (7% of the loom's lines are over 100 characters, and they are the paragraphs).
+- `own/vault/` (new, our second own plugin, full tier, `lua/plugins/full/vault.lua`): for markdown in an Obsidian vault (a folder with `.obsidian/`). `gf` on a `[[link]]` opens the note at its `#heading`, `<C-o>` comes back; pictures, pdfs and videos go to the system viewer; elsewhere `gf` is nvim's. Resolution as Obsidian: a path from the note or the vault root, else the name anywhere in the vault, shortest path first, dot folders skipped. `vault.image()` and `vault.embed_query()` serve snacks (below). 13 specs on a vault built in a temp folder.
+- `lua/plugins/full/images.lua` (new): snacks.nvim with only its image module (snacks enables a module only when its options name it). Its `resolve` is `vault.image()`, and its markdown image query is replaced (`vim.treesitter.query.set`) by `vault.embed_query()`: the same query, but a `![[...]]` counts only when it names a picture. The loom embeds 363 notes and Obsidian views that way (`![[Nav]]`, `![[loom.base#...]]`), and snacks would have drawn an error for each.
+**Notes:**
+- Not seen: an image actually drawn. My tmux has no kitty behind it, so snacks rightly finds no graphics support and draws nothing, which is the Termux and Windows Terminal case. Van to check in kitty, in and outside tmux.
+- ImageMagick is not installed on vanpc: until it is, only PNG draws (47 of the loom's 104 image embeds; the rest are WebP 33, SVG 17, JPG 7). Installing it is a machine step (`sudo apt install imagemagick`, `brew install imagemagick`), for Van or the dotfiles' new-machine steps.
+- Images do not follow `<leader>m`: snacks has no switch per buffer, so they show under their line in both views.
+- `#match?` in a treesitter query is read as very magic (`\v`): nvim adds the prefix. Groups in `vault.embed_query()` are written `( | )` for that reason.
+- 1865 of the loom's 1887 `[[links]]` resolve; the other 22 are examples in prose or notes that now exist only in Syncthing's `.stversions/`.
+- render-markdown draws footnotes with superscript letters, which the font lacks; digits are there, so `[^1]` is fine.
+- Startup in full is about 57–61 ms to the first screen, from about 52 before; snacks itself is under 1 ms.
+- `make test`: 58 specs and the glyph check pass.
+
 ## 2026-12-11 — The terminal look: own/look, our first own plugin
 **Task:** Step a of the review (Van: "You can go ahead and start."): nvim in the terminal look approved in the loom ("Bring nvim into the terminal look", "as drawn", quiet float borders), built as our own plugin in the core tier.
 **Changes:**
