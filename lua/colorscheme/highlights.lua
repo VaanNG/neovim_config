@@ -21,6 +21,19 @@ function M.transparent()
     return v ~= 0 and v ~= false
 end
 
+--- Mix two #rrggbb colours: `t` is the share of `a` (1 is all a, 0 is all b).
+--- Used where a group should be a quieter version of a palette colour.
+local function blend(a, b, t)
+    local function ch(hex, i)
+        return tonumber(hex:sub(i, i + 1), 16)
+    end
+    local out = "#"
+    for _, i in ipairs({2, 4, 6}) do
+        out = out .. string.format("%02x", math.floor(ch(a, i) * t + ch(b, i) * (1 - t) + 0.5))
+    end
+    return out
+end
+
 --- Build the highlight table for a palette.
 --- @param P table role -> hex, from palette.get()
 --- @param opts table { bg = string, float_bg = string }
@@ -62,8 +75,16 @@ local function build(P, opts)
         PmenuThumb    = { bg = P.bg4 },
         PmenuKind     = { fg = P.purple, bg = P.bg1 },
         PmenuKindSel  = { fg = P.purple, bg = P.selection, bold = true },
-        PmenuExtra    = { fg = P.bg3, bg = P.bg1 },
-        PmenuExtraSel = { fg = P.bg3, bg = P.selection },
+        -- The source tag in the completion menu ([LSP], [buf]): quiet, but text,
+        -- so it uses the faint text colour rather than a border tint (was 1.3 to 1.6:1).
+        PmenuExtra    = { fg = P.fg3, bg = P.bg1 },
+        PmenuExtraSel = { fg = P.fg2, bg = P.selection },
+        -- Text that is not code but is meant to be read: inlay hints, code lens,
+        -- ghost-text completion. These fell back to NonText (a guide tint, 1.5:1).
+        LspInlayHint          = { fg = P.fg3, italic = true },
+        LspCodeLens           = { fg = P.fg3 },
+        LspCodeLensSeparator  = { fg = P.fg3 },
+        ComplHint             = { fg = P.fg3, italic = true },
         NormalFloat   = { fg = P.fg0, bg = float_bg },
         FloatBorder   = { fg = P.bg4, bg = float_bg },
         FloatTitle    = { fg = P.orange, bg = float_bg, bold = true },
@@ -294,6 +315,15 @@ local function build(P, opts)
         GitSignsAdd    = { fg = P.green },
         GitSignsChange = { fg = P.yellow },
         GitSignsDelete = { fg = P.red },
+        -- Staged hunks: the same colours, quieter. gitsigns works these out by
+        -- blending towards the background, which is NONE here, so on the light
+        -- paper they came out at 1.9:1. Nr/Cul variants link to these.
+        GitSignsStagedAdd          = { fg = blend(P.green, P.bg0, 0.8) },
+        GitSignsStagedChange       = { fg = blend(P.yellow, P.bg0, 0.8) },
+        GitSignsStagedDelete       = { fg = blend(P.red, P.bg0, 0.8) },
+        GitSignsStagedTopdelete    = { fg = blend(P.red, P.bg0, 0.8) },
+        GitSignsStagedChangedelete = { fg = blend(P.yellow, P.bg0, 0.8) },
+        GitSignsStagedUntracked    = { fg = blend(P.aqua, P.bg0, 0.8) },
 
         -------------------------------------------------------------------------
         -- Plugins: Neotree / File Explorers
@@ -377,6 +407,33 @@ local function build(P, opts)
         IblScope  = { fg = P.bg3 },
         IndentBlanklineChar        = { fg = P.bg1 },
         IndentBlanklineContextChar = { fg = P.bg3 },
+
+        -------------------------------------------------------------------------
+        -- Plugins: Neogit (diff view)
+        -------------------------------------------------------------------------
+        -- Neogit derives these from Normal, whose background is NONE here, so it
+        -- fell back to neutral greys (cool slabs on the warm paper) and a 2.4 to
+        -- 2.9:1 hunk header. Written from the palette instead; the tints are the
+        -- same ones the diff-mode groups above use.
+        NeogitDiffContext          = { bg = P.cursorline },
+        NeogitDiffContextHighlight = { bg = P.bg1 },
+        NeogitDiffContextCursor    = { bg = P.bg1 },
+        NeogitDiffAdd              = { fg = P.green, bg = P.green_bg },
+        NeogitDiffAddHighlight     = { fg = P.green, bg = P.green_bg },
+        NeogitDiffAddCursor        = { fg = P.green, bg = P.bg1 },
+        NeogitDiffDelete           = { fg = P.red, bg = P.red_bg },
+        NeogitDiffDeleteHighlight  = { fg = P.red, bg = P.red_bg },
+        NeogitDiffDeleteCursor     = { fg = P.red, bg = P.bg1 },
+        NeogitDiffAddInline        = { fg = P.bg0, bg = P.green, bold = true },
+        NeogitDiffDeleteInline     = { fg = P.bg0, bg = P.red, bold = true },
+        NeogitHunkHeader           = { fg = P.fg0, bg = P.bg2, bold = true },
+        NeogitHunkHeaderHighlight  = { fg = P.bg0, bg = P.blue, bold = true },
+        NeogitHunkHeaderCursor     = { fg = P.bg0, bg = P.blue, bold = true },
+        NeogitHunkMergeHeader          = { fg = P.fg0, bg = P.bg2, bold = true },
+        NeogitHunkMergeHeaderHighlight = { fg = P.bg0, bg = P.purple, bold = true },
+        NeogitHunkMergeHeaderCursor    = { fg = P.bg0, bg = P.purple, bold = true },
+        NeogitGraphGray            = { fg = P.fg3 },
+        NeogitGraphBoldGray        = { fg = P.fg3, bold = true },
 
         -------------------------------------------------------------------------
         -- Plugins: Notify
