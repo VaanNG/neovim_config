@@ -484,6 +484,18 @@ local function build(P, opts)
         NotifyBackground  = { bg = P.bg0 },
 
         -------------------------------------------------------------------------
+        -- render-markdown (the markdown view). Headings, quotes, links and
+        -- checkboxes fall back to the @markup groups above, so the view and
+        -- the plain text use the same colours.
+        -------------------------------------------------------------------------
+        RenderMarkdownCode       = { bg = P.bg1 },             -- a card, as the floats
+        RenderMarkdownCodeInline = { fg = P.aqua, bg = P.bg1 },
+        RenderMarkdownBullet     = { fg = P.purple },          -- @markup.list
+        -- Table lines quiet, as the float borders; the cells keep their colours.
+        RenderMarkdownTableHead  = { fg = P.bg4 },
+        RenderMarkdownTableRow   = { fg = P.bg4 },
+
+        -------------------------------------------------------------------------
         -- look (own/look): the statusline and the buffer row
         -------------------------------------------------------------------------
         -- The mode: resting states as text, the others as stamps (reversed
