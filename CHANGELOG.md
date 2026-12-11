@@ -9,6 +9,17 @@
 - nvim still reads only `gruvbox-dark` (`ROLE_FILES` unset); backlog step c moves it to the role files.
 - Branch from `master`, separate from the five 2026-12-11 branches; when both are merged, the CHANGELOG's top will need its entries put in date order.
 
+## 2026-12-11 — Holistic review and the plan for our own plugins
+**Task:** Van: "now that it is easy to develop our own custom plugin for nvim. We can start maintaining our own plugins inside nvim to make it do exactly what we want. [...] That would require a hollistic review of the whole current setup". Step 1 of the loom's brief: review every plugin and file and plan, show Van before building. Tracked in the loom: task "Review the whole nvim setup and plan our own plugins", thread `nvim`.
+**Changes:** `docs/review-2026-12.md` (new): every plugin and file in core and full with its cost, use and a verdict; the own plugins (`look` in core replacing lualine, bufferline and vim-bbye; `dashboard` in full replacing alpha; the theme already ours); where they live (this repo, plugin-shaped, lazy `dir=`), how they are tested (headless, `nvim_eval_statusline`, a glyph check) and how they fit the tiers; the build order; a proposed VISION.md update; twelve decisions for Van. No config file changed.
+**Notes:**
+- Measured on vanpc, nvim 0.12.5: ~40 ms to first screen in minimal, ~52 ms in full; no plugin over 9 ms.
+- Found broken: no LSP server is installed on vanpc, so full warns on every Lua file; `lsp.lua`'s `sign_define` icons are not read by `vim.diagnostic` on 0.12; the yank flash uses the non-existent group `vim.apiisual`; 18 icon uses (16 code points) plus `✎` and three emoji are missing from JetBrains Mono NFM (`fc-query`).
+- The dotfiles' role files `colors/dark` and `colors/light` match today's palette role for role, so `ROLE_FILES` can point at them with no change on screen.
+- `lazy-lock.json` is gitignored, so machines can differ in plugin versions (decision 9).
+- My first test runs used the normal shada and added a few `:` history entries on vanpc; later runs used `-i NONE`.
+- VISION.md and BACKLOG.md are unchanged until Van decides.
+
 ## 2026-12-11 — Light theme visibility review and fixes
 **Task:** Van: "review the light theme on nvim. I'm noticing a few places where visibility is still not great like when using fzf lua window, the highlight FG is obscured inside the dark BG for example. Do a hollistic review and check visual using a way to screenshot." Tracked in the loom: task "Review the nvim light theme for visibility", thread `color-themes`.
 **Changes:**
