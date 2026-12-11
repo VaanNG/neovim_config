@@ -30,7 +30,11 @@ it belongs in minimal or it doesn't belong at all.
 
 ## Primary use context
 
-- Languages: Python, SQL, shell. Occasionally others.
+- What nvim is for: reading and reviewing more than writing. Agents write most
+  of the code now, so nvim is where Van reads it (diffs, Neogit, search) and
+  reads markdown (READMEs, docs, the loom's notes); it is also the shell's
+  editor. Code by hand is occasional: shell scripts, this config's Lua, Python
+  for data jobs and scripts (once the main language), SQL mostly in DBeaver.
 - Machines and terminals: vanpc (Linux) and the MacBook in kitty; the Fold in
   Termux; the office PC in Windows Terminal; servers over ssh. Inside tmux or
   not: nvim never needs to know which.
