@@ -9,6 +9,20 @@
 - nvim still reads only `gruvbox-dark` (`ROLE_FILES` unset); backlog step c moves it to the role files.
 - Branch from `master`, separate from the five 2026-12-11 branches; when both are merged, the CHANGELOG's top will need its entries put in date order.
 
+## 2026-12-11 — Icons and emoji in the one font
+**Task:** Step b of the review (Van's order: b, a, c, d): icons missing from JetBrains Mono Nerd Font Mono, the font on every machine, and the emoji; fzf-lua's git status in the prompt's symbols and colours.
+**Changes:**
+- `tests/glyphs.lua` (new): `nvim -l tests/glyphs.lua` checks every non-ASCII character in `init.lua`, `lua/` (not `lua/archive/`), `colors/` and `own/` against the font's charset (`fc-match`, `fc-query`); skips when fontconfig or the font is absent; exit 1 when something is missing. On master it finds 30 (the 18 icon uses, `✎`, the three emoji and glyphs in comments); on this branch 0.
+- `lua/plugins/full/lsp.lua`: diagnostic signs through `vim.diagnostic.config({signs = {text = …}})`. The old `sign_define` loop was not read by nvim 0.12, so the sign column showed `E W I H`; it now shows the icons the file meant, with Hint as nf-md-lightbulb_outline (its old icon is gone from the font).
+- `lua/plugins/full/cmp.lua`: every completion kind as a VS Code codicon (nf-cod-*), one family, all in the font. 12 of the old mixed set were missing; patching only those would have kept three families in one column. Method, Function and Constructor share one icon, as in VS Code.
+- `lua/plugins/full/noice.lua`: help icon nf-md-help_circle; TRACE `✎` to nf-md-pencil.
+- `lua/plugins/full/alpha.lua`: Find file, Find text and Quit as nf-md-file_search, text_search, exit_to_app; `🟢` removed from the footer.
+- `lua/plugins/full/lualine.lua`: the file icon (nf-md-file_document_outline). The plan skipped it because step a archives lualine; one character made the check pass now.
+- `lua/plugins/full/fzf-lua.lua`: grep prompt `Grep❯ ` (was `🕵🔍`); git status as the prompt's symbols, `~` modified, `-` deleted, `»` renamed or copied, `+` added, `≠` conflicted, `?` untracked, in the terminal's own colours by name (yellow, green, red, grey), so they follow `theme` and will work under `ansi`. fzf-lua paints a staged change green itself. Dropped a commented-out `★` block.
+**Notes:**
+- Checked on screen (tmux on vanpc, light mode, `-i NONE`): the dashboard buttons and footer, all four diagnostic signs (set by hand; vanpc has no LSP server), the completion menu's Text icon, noice's help popup, fzf-lua git status and the grep prompt. Not checked: Termux, the Mac, a real LSP's completion kinds.
+- The sheets in the loom show the sign column as `E`, which is what nvim drew while the signs were broken. If Van prefers letters, or the look's `✗` and `!`, that is a four-line change.
+- BACKLOG.md is not touched here: its new order is on `docs/holistic-review`. Item 1 moves to the Archive once both are merged.
 ## 2026-12-11 — Van's answers to the review; VISION and backlog for phase 2
 **Task:** Record Van's answers to the review's twelve decisions (ticked in the loom task) and apply the two that change docs: VISION.md as proposed and the backlog in his order.
 **Changes:**
