@@ -4,7 +4,7 @@
 -- Based on Gruvbox Dark (Medium Contrast).
 --
 -- The colours live in lua/colorscheme/palette.lua (role-named, read from
--- ~/.dotfiles/colors when present) and the highlight mapping in
+-- ~/.dotfiles/look/colors when present) and the highlight mapping in
 -- lua/colorscheme/highlights.lua, shared with gruvbox_light.
 --
 -- Options (set before loading the colourscheme):

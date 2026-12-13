@@ -22,7 +22,8 @@
 --   quote, url   two markup colours the role list does not cover
 --
 -- The tables below are the fallback, so a machine without the dotfiles still
--- gets the full theme. When ~/.dotfiles/colors/ has a role-named palette it
+-- gets the full theme. When the dotfiles' colors folder (~/.dotfiles/look/colors,
+-- or ~/.dotfiles/colors before the dotfiles moved it) has a role-named palette it
 -- wins; see ROLE_FILES.
 --=============================================================================
 
@@ -156,7 +157,7 @@ M.fallback = {
 }
 
 -----------------------------------------------------------------------------
--- Shared palettes in ~/.dotfiles/colors
+-- Shared palettes in ~/.dotfiles/look/colors (or the old ~/.dotfiles/colors)
 -----------------------------------------------------------------------------
 -- Role-named files, once the dotfiles repo has them. Set these to the real
 -- names and nothing else here has to change.
@@ -225,13 +226,27 @@ local LEGACY_MAP = {
     ansi15 = "light1",
 }
 
-local function colors_dir()
-    return (vim.env.DOTFILES or vim.fn.expand("~/.dotfiles")) .. "/colors/"
+-- Where the dotfiles keep their palettes: look/colors since the dotfiles were
+-- organised into projects (2026-12-13), colors before. Each file is looked
+-- for in both, newest first, so a machine that has not pulled the move yet,
+-- or one halfway through it, still finds its palettes. $DOTFILES moves both.
+local COLORS_DIRS = {"/look/colors/", "/colors/"}
+
+--- The path of a palette file in the dotfiles, or nil if neither has it.
+local function shared_file(name)
+    local root = vim.env.DOTFILES or vim.fn.expand("~/.dotfiles")
+    for _, dir in ipairs(COLORS_DIRS) do
+        local path = root .. dir .. name
+        if vim.fn.filereadable(path) == 1 then
+            return path
+        end
+    end
+    return nil
 end
 
 -- Parse a `name=#hex` file, ignoring comments and blank lines.
 local function read_pairs(path)
-    if vim.fn.filereadable(path) ~= 1 then
+    if not path or vim.fn.filereadable(path) ~= 1 then
         return nil
     end
     local out = {}
@@ -257,7 +272,7 @@ function M.get(mode)
     local p = vim.deepcopy(base)
 
     local role_file = M.ROLE_FILES[mode]
-    local shared = role_file and read_pairs(colors_dir() .. role_file)
+    local shared = role_file and read_pairs(shared_file(role_file))
     if shared then
         for role in pairs(p) do
             p[role] = shared[role] or p[role]
@@ -266,7 +281,7 @@ function M.get(mode)
     end
 
     local legacy_file = M.LEGACY_FILES[mode]
-    local legacy = legacy_file and read_pairs(colors_dir() .. legacy_file)
+    local legacy = legacy_file and read_pairs(shared_file(legacy_file))
     if legacy then
         for role in pairs(p) do
             local official = LEGACY_MAP[role]
