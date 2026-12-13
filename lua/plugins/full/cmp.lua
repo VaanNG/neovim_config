@@ -8,36 +8,39 @@ return {
         "hrsh7th/cmp-cmdline"
     },
     config = function()
-        --   פּ ﯟ   some other good icons
+        -- Completion kinds as VS Code's codicons (nf-cod-*), one family drawn as
+        -- a set. Every one is in JetBrains Mono Nerd Font Mono, the font on
+        -- every machine; the old mix lost 12 icons when Nerd Fonts 3 dropped
+        -- the nf-mdi range. As in VS Code, Method, Function and Constructor
+        -- share one icon. Check with: nvim -l tests/glyphs.lua
         local kind_icons = {
-            Text = "",
-            Method = "m",
-            Function = "",
-            Constructor = "",
-            Field = "",
-            Variable = "",
-            Class = "",
-            Interface = "",
-            Module = "",
-            Property = "",
-            Unit = "",
-            Value = "",
-            Enum = "",
-            Keyword = "",
-            Snippet = "",
-            Color = "",
-            File = "",
-            Reference = "",
-            Folder = "",
-            EnumMember = "",
-            Constant = "",
-            Struct = "",
-            Event = "",
-            Operator = "",
-            TypeParameter = "",
-            Copilot = ""
+            Text =          "", -- nf-cod-symbol_key
+            Method =        "", -- nf-cod-symbol_method
+            Function =      "", -- nf-cod-symbol_method
+            Constructor =   "", -- nf-cod-symbol_method
+            Field =         "", -- nf-cod-symbol_field
+            Variable =      "", -- nf-cod-symbol_variable
+            Class =         "", -- nf-cod-symbol_class
+            Interface =     "", -- nf-cod-symbol_interface
+            Module =        "", -- nf-cod-symbol_namespace
+            Property =      "", -- nf-cod-symbol_property
+            Unit =          "", -- nf-cod-symbol_ruler
+            Value =         "", -- nf-cod-symbol_enum
+            Enum =          "", -- nf-cod-symbol_enum
+            Keyword =       "", -- nf-cod-symbol_keyword
+            Snippet =       "", -- nf-cod-symbol_snippet
+            Color =         "", -- nf-cod-symbol_color
+            File =          "", -- nf-cod-symbol_file
+            Reference =     "", -- nf-cod-references
+            Folder =        "", -- nf-cod-folder
+            EnumMember =    "", -- nf-cod-symbol_enum_member
+            Constant =      "", -- nf-cod-symbol_constant
+            Struct =        "", -- nf-cod-symbol_structure
+            Event =         "", -- nf-cod-symbol_event
+            Operator =      "", -- nf-cod-symbol_operator
+            TypeParameter = "", -- nf-cod-symbol_parameter
+            Copilot =       ""  -- nf-cod-copilot
         }
-        -- find more here: https://www.nerdfonts.com/cheat-sheet
 
         local cmp_status_ok, cmp = pcall(require, "cmp")
         if not cmp_status_ok then
@@ -133,7 +136,7 @@ return {
             },
             window = {
                 documentation = {
-                    border = {"╭", "─", "╮", "│", "╯", "─", "╰", "│"}
+                    border = "single"
                 }
             }
         }

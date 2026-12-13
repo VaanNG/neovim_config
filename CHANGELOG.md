@@ -9,6 +9,91 @@
 - nvim still reads only `gruvbox-dark` (`ROLE_FILES` unset); backlog step c moves it to the role files.
 - Branch from `master`, separate from the five 2026-12-11 branches; when both are merged, the CHANGELOG's top will need its entries put in date order.
 
+## 2026-12-11 — Markdown: a view that toggles like Obsidian's, images, and Obsidian's links
+**Task:** Backlog "Better markdown and images", planned in the loom and ticked by Van: a toggle "like in Obsidian"; Live Preview; per note; on when a file opens; images inline where the terminal can draw them, with ImageMagick; and the loom's `[[links]]` and `![[embeds]]`, because Van reads the loom in nvim on machines without Obsidian ("a non graphical debian server").
+**Changes:**
+- `lua/plugins/full/markdown.lua` (new): render-markdown.nvim, lazy on markdown. `<leader>m` toggles the view for the buffer; on when a file opens. Live Preview: drawn in every mode while the cursor's line stays raw (`render_modes = true` with the plugin's anti-conceal; its default `{n, c, t}` turned the whole note raw while typing). Off is the plain text (`conceallevel` 0, not the global 1, which left a blank for each `` ` `` and `*`). No heading bars and no signs (as Obsidian; the sign column is for state); code blocks are cards sized to their content; html and latex off (they need parsers we do not install; none of the loom's 1035 notes has an HTML comment).
+- `lua/colorscheme/highlights.lua`: `RenderMarkdownCode`/`CodeInline` on `bg1`, the bullet in the list colour, table lines `bg4`; everything else falls back to the `@markup` groups, so the view and the text share colours.
+- `lua/default/autocommands.lua`: markdown wraps (with `breakindent`), Van's own commented-out block switched back on. Obsidian keeps a paragraph on one line (7% of the loom's lines are over 100 characters, and they are the paragraphs).
+- `own/vault/` (new, our second own plugin, full tier, `lua/plugins/full/vault.lua`): for markdown in an Obsidian vault (a folder with `.obsidian/`). `gf` on a `[[link]]` opens the note at its `#heading`, `<C-o>` comes back; pictures, pdfs and videos go to the system viewer; elsewhere `gf` is nvim's. Resolution as Obsidian: a path from the note or the vault root, else the name anywhere in the vault, shortest path first, dot folders skipped. `vault.image()` and `vault.embed_query()` serve snacks (below). 13 specs on a vault built in a temp folder.
+- `lua/plugins/full/images.lua` (new): snacks.nvim with only its image module (snacks enables a module only when its options name it). Its `resolve` is `vault.image()`, and its markdown image query is replaced (`vim.treesitter.query.set`) by `vault.embed_query()`: the same query, but a `![[...]]` counts only when it names a picture. The loom embeds 363 notes and Obsidian views that way (`![[Nav]]`, `![[loom.base#...]]`), and snacks would have drawn an error for each.
+**Notes:**
+- Not seen: an image actually drawn. My tmux has no kitty behind it, so snacks rightly finds no graphics support and draws nothing, which is the Termux and Windows Terminal case. Van to check in kitty, in and outside tmux.
+- ImageMagick is not installed on vanpc: until it is, only PNG draws (47 of the loom's 104 image embeds; the rest are WebP 33, SVG 17, JPG 7). Installing it is a machine step (`sudo apt install imagemagick`, `brew install imagemagick`), for Van or the dotfiles' new-machine steps.
+- Images do not follow `<leader>m`: snacks has no switch per buffer, so they show under their line in both views.
+- `#match?` in a treesitter query is read as very magic (`\v`): nvim adds the prefix. Groups in `vault.embed_query()` are written `( | )` for that reason.
+- 1865 of the loom's 1887 `[[links]]` resolve; the other 22 are examples in prose or notes that now exist only in Syncthing's `.stversions/`.
+- render-markdown draws footnotes with superscript letters, which the font lacks; digits are there, so `[^1]` is fine.
+- Startup in full is about 57–61 ms to the first screen, from about 52 before; snacks itself is under 1 ms.
+- `make test`: 58 specs and the glyph check pass.
+
+## 2026-12-11 — The terminal look: own/look, our first own plugin
+**Task:** Step a of the review (Van: "You can go ahead and start."): nvim in the terminal look approved in the loom ("Bring nvim into the terminal look", "as drawn", quiet float borders), built as our own plugin in the core tier.
+**Changes:**
+- `own/look/` (new), loaded by `lua/plugins/core/look.lua` with lazy `dir=`:
+  - `look.statusline`: one statusline (laststatus=3) on paper. The mode as text (normal muted, insert in the accent) or a stamp (visual blue, command yellow, replace red, terminal ink); `● rec @q` in orange while recording; the path faint and the file bold, `●` modified, `⊘` read-only; `on branch` and `+ ~ -` from gitsigns; `✗ n` and `! n` only when non-zero; filetype; the encoding only when not utf-8 or unix; `line:col` and `%`. Under 80 columns the directory, git counts and filetype go. `state()` reads nvim, `build(state)` is pure.
+  - `look.tabline`: the buffer row. The open buffer an ink stamp, the others names on `bg_dim`, a yellow `●` when modified, no lines, no `×`; parent directory when two names clash; `…` when the row overflows (the open buffer stays visible); tab pages on the right when there are several; left click opens, middle click closes.
+  - `look.buffers`: `:Bdelete[!] [N|name]` closes a buffer and keeps every window that showed it (alternate buffer, else the nearest listed, else an empty one). Replaces vim-bbye; `<leader>c` still calls it.
+  - `look.init`: the options the look owns (laststatus, showtabline, blank fillchars, `winborder=single`, `cursorline` with `cursorlineopt=number`, moved out of `lua/default/options.lua`); the cursor's line number stands out only in the split you are in; redraws on mode, recording, diagnostics, gitsigns and buffer changes.
+  - `look.highlights`: fallback links for every `Look*` group, so another colourscheme still draws a readable screen.
+- `lua/colorscheme/highlights.lua`: the look's colours from palette roles. `Look*` groups; `NormalNC` on `bg_dim` and `WinSeparator` blank on `bg_dim` (tmux's inactive panes and gutters); `StatusLine` on paper; `TabLine*` the strip and the stamp; `CursorLineNr` body text bold; diagnostic virtual text on the `*_bg` tints (as drawn in the sheets); floats are `bg1` cards even when transparent (`NormalFloat`, fzf-lua's and noice's windows, which linked to the transparent `Normal`); fzf-lua's selected row is `selection` on the card; `NotifyBackground` is the paper (was `#000000` in noice.lua: a dark flash on light); notify's borders `bg4`.
+- Square corners on every float: `winborder` plus oil (5 places), cmp's docs, fzf-lua, noice (cmdline popup, input, confirm, popup, popupmenu), the diagnostic float, which-key, and nvim-notify (its stage is wrapped, it has no option).
+- lualine, bufferline (and with it vim-bbye) to `lua/archive/`; which-key loses `<leader>b` pick and pin (Van's decision 5).
+- `tests/run.lua` and `Makefile`: `make test` runs every `own/*/tests/*_spec.lua` headless with no config (`-u NONE -i NONE`, the built-in palette), then the glyph check. 45 specs: statusline and buffer row rendered with `nvim_eval_statusline` (text and groups), `:Bdelete`, the options, the colours in dark and light, the fallback links.
+**Notes:**
+- Checked on screen in tmux on vanpc, rendered to pictures, dark and light, both tiers: splits, buffer row, statusline in normal, insert, command and recording, fzf-lua, which-key, noice's command line, a notification, oil, completion, the dashboard, Neogit's second tab, mouse clicks on the row. Not checked: kitty outside tmux (the look has no tmux branch, so nothing should differ), Termux, the Mac, a real LSP.
+- Contrast: every text colour added is at least 3.85:1 in both modes. The quiet borders on the new `bg1` cards are 2.38:1 (dark) and 2.68:1 (light), quieter than on the paper (3.03 and 3.24): Van's pick, flagged in the loom.
+- Notifications stay transparent, not `bg1` cards: nvim-notify sets `NormalNC:NONE` on its windows, so a card colour would cover only the cells with text. The spec's list of cards did not include them.
+- While fzf-lua is open the statusline shows the ink TERMINAL stamp and `fzf`, because fzf runs in a terminal buffer.
+- Two things in the sheets that the task note did not list and are built "as drawn": the bold line number of the cursor's line, and virtual text on the tints.
+- `:Lazy` will list lualine, bufferline and vim-bbye as unused until `:Lazy clean`.
+
+## 2026-12-11 — What nvim is for now: reading and reviewing
+**Task:** Van, in the session: "I'm actually stilll not sure whatto use mason for. :D these days I don't code all that much, so i mainly use shells and reading markdowns." "I used to code a lot of python for data jobs and scriptings. These days AI write most of the codes". He agreed to moving markdown up and shrinking the LSP work.
+**Changes:**
+- `docs/VISION.md`: the use context says nvim is for reading and reviewing (the code agents write: diffs, Neogit, search; markdown) more than writing; hand-written code is occasional.
+- `docs/BACKLOG.md`: "Better markdown and images" moves from Future to Active, right after the look; the LSP item becomes "no Mason, no warnings"; items renumbered.
+- `docs/review-2026-12.md`: his words and what follows from them.
+**Notes:**
+- Branch `docs/use-context` sits on top of `fix/icons`, which sits on `docs/holistic-review`: merging `docs/use-context` brings all three.
+- The markdown task's open questions (which markdown; images inline or on demand) are still Van's, in the loom.
+
+## 2026-12-11 — Icons and emoji in the one font
+**Task:** Step b of the review (Van's order: b, a, c, d): icons missing from JetBrains Mono Nerd Font Mono, the font on every machine, and the emoji; fzf-lua's git status in the prompt's symbols and colours.
+**Changes:**
+- `tests/glyphs.lua` (new): `nvim -l tests/glyphs.lua` checks every non-ASCII character in `init.lua`, `lua/` (not `lua/archive/`), `colors/` and `own/` against the font's charset (`fc-match`, `fc-query`); skips when fontconfig or the font is absent; exit 1 when something is missing. On master it finds 30 (the 18 icon uses, `✎`, the three emoji and glyphs in comments); on this branch 0.
+- `lua/plugins/full/lsp.lua`: diagnostic signs through `vim.diagnostic.config({signs = {text = …}})`. The old `sign_define` loop was not read by nvim 0.12, so the sign column showed `E W I H`; it now shows the icons the file meant, with Hint as nf-md-lightbulb_outline (its old icon is gone from the font).
+- `lua/plugins/full/cmp.lua`: every completion kind as a VS Code codicon (nf-cod-*), one family, all in the font. 12 of the old mixed set were missing; patching only those would have kept three families in one column. Method, Function and Constructor share one icon, as in VS Code.
+- `lua/plugins/full/noice.lua`: help icon nf-md-help_circle; TRACE `✎` to nf-md-pencil.
+- `lua/plugins/full/alpha.lua`: Find file, Find text and Quit as nf-md-file_search, text_search, exit_to_app; `🟢` removed from the footer.
+- `lua/plugins/full/lualine.lua`: the file icon (nf-md-file_document_outline). The plan skipped it because step a archives lualine; one character made the check pass now.
+- `lua/plugins/full/fzf-lua.lua`: grep prompt `Grep❯ ` (was `🕵🔍`); git status as the prompt's symbols, `~` modified, `-` deleted, `»` renamed or copied, `+` added, `≠` conflicted, `?` untracked, in the terminal's own colours by name (yellow, green, red, grey), so they follow `theme` and will work under `ansi`. fzf-lua paints a staged change green itself. Dropped a commented-out `★` block.
+**Notes:**
+- Checked on screen (tmux on vanpc, light mode, `-i NONE`): the dashboard buttons and footer, all four diagnostic signs (set by hand; vanpc has no LSP server), the completion menu's Text icon, noice's help popup, fzf-lua git status and the grep prompt. Not checked: Termux, the Mac, a real LSP's completion kinds.
+- The sheets in the loom show the sign column as `E`, which is what nvim drew while the signs were broken. If Van prefers letters, or the look's `✗` and `!`, that is a four-line change.
+- `fix/icons` sits on top of `docs/holistic-review` (both add CHANGELOG entries at the top; stacking avoids a conflict). Backlog item 1 moved to the Archive.
+## 2026-12-11 — Van's answers to the review; VISION and backlog for phase 2
+**Task:** Record Van's answers to the review's twelve decisions (ticked in the loom task) and apply the two that change docs: VISION.md as proposed and the backlog in his order.
+**Changes:**
+- `docs/review-2026-12.md`: his answers. Build order b → a → c → d; own plugins in `own/<name>/` with lazy `dir=`; Comment.nvim, pick and pin dropped; noice kept; LSP on `vim.lsp.enable`; fzf-lua into core; `lazy-lock.json` tracked.
+- `docs/VISION.md`: the machines, terminals, font and `theme` as they are; principle 6 (built-in first, then our own, then borrowed); a section on our own plugins; a phase 2 exit condition next to phase 1.
+- `docs/BACKLOG.md`: icons, look, ansi with the theme move, dashboard on top in that order, then the other decided items; the keymap audit and README kept, widened.
+**Notes:**
+- Decision 3 (the theme): Van wrote "Moving it is fine as long as it makes sense long term for managging and consistency." I judged that it does and planned the move into step c; the module names stay, so nothing that uses them changes.
+- Decision 7: Mason and "core may enable" were left unticked, read as no Mason and LSP in full only. Van to correct if that is wrong.
+- Decision 11 (where minimal runs) is open.
+
+## 2026-12-11 — Holistic review and the plan for our own plugins
+**Task:** Van: "now that it is easy to develop our own custom plugin for nvim. We can start maintaining our own plugins inside nvim to make it do exactly what we want. [...] That would require a hollistic review of the whole current setup". Step 1 of the loom's brief: review every plugin and file and plan, show Van before building. Tracked in the loom: task "Review the whole nvim setup and plan our own plugins", thread `nvim`.
+**Changes:** `docs/review-2026-12.md` (new): every plugin and file in core and full with its cost, use and a verdict; the own plugins (`look` in core replacing lualine, bufferline and vim-bbye; `dashboard` in full replacing alpha; the theme already ours); where they live (this repo, plugin-shaped, lazy `dir=`), how they are tested (headless, `nvim_eval_statusline`, a glyph check) and how they fit the tiers; the build order; a proposed VISION.md update; twelve decisions for Van. No config file changed.
+**Notes:**
+- Measured on vanpc, nvim 0.12.5: ~40 ms to first screen in minimal, ~52 ms in full; no plugin over 9 ms.
+- Found broken: no LSP server is installed on vanpc, so full warns on every Lua file; `lsp.lua`'s `sign_define` icons are not read by `vim.diagnostic` on 0.12; the yank flash uses the non-existent group `vim.apiisual`; 18 icon uses (16 code points) plus `✎` and three emoji are missing from JetBrains Mono NFM (`fc-query`).
+- The dotfiles' role files `colors/dark` and `colors/light` match today's palette role for role, so `ROLE_FILES` can point at them with no change on screen.
+- `lazy-lock.json` is gitignored, so machines can differ in plugin versions (decision 9).
+- My first test runs used the normal shada and added a few `:` history entries on vanpc; later runs used `-i NONE`.
+- VISION.md and BACKLOG.md are unchanged until Van decides.
+
 ## 2026-12-11 — Light theme visibility review and fixes
 **Task:** Van: "review the light theme on nvim. I'm noticing a few places where visibility is still not great like when using fzf lua window, the highlight FG is obscured inside the dark BG for example. Do a hollistic review and check visual using a way to screenshot." Tracked in the loom: task "Review the nvim light theme for visibility", thread `color-themes`.
 **Changes:**

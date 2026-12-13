@@ -22,11 +22,11 @@ return {
         }
 
         dashboard.section.buttons.val = {
-            dashboard.button("f", "  Find file", ":FzfLua files <CR>"),
+            dashboard.button("f", "󰱼  Find file", ":FzfLua files <CR>"), -- nf-md-file_search
             dashboard.button("e", "  New file", ":ene <BAR> startinsert <CR>"),
-            dashboard.button("t", "  Find text", ":FzfLua live_grep <CR>"),
+            dashboard.button("t", "󱎸  Find text", ":FzfLua live_grep <CR>"), -- nf-md-text_search
             dashboard.button("c", "  Configuration", ":e $MYVIMRC <CR>"),
-            dashboard.button("q", "  Quit Neovim", ":qa<CR>")
+            dashboard.button("q", "󰈆  Quit Neovim", ":qa<CR>") -- nf-md-exit_to_app
         }
 
         vim.api.nvim_create_autocmd(
@@ -41,7 +41,7 @@ return {
                         local plugins_count = stats.count
                         local ms = (math.floor(stats.startuptime * 100) / 100)
                         local nvim_load_stats =
-                            " " .. plugins_loaded .. "/" .. plugins_count .. " plugins 🟢 in " .. ms .. "ms"
+                            " " .. plugins_loaded .. "/" .. plugins_count .. " plugins in " .. ms .. "ms"
                         -- get version
                         local version = vim.version()
                         local nvim_version_info = " " .. version.major .. "." .. version.minor .. "." .. version.patch
