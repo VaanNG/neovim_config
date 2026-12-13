@@ -4,7 +4,7 @@
 -- it stays easy on the eyes in daylight. Green is the accent in both modes.
 --
 -- The colours live in lua/colorscheme/palette.lua (role-named, read from
--- ~/.dotfiles/colors when present) and the highlight mapping in
+-- ~/.dotfiles/look/colors when present) and the highlight mapping in
 -- lua/colorscheme/highlights.lua, shared with gruvbox_dark — the syntax
 -- mapping is therefore the same by day and by night.
 --

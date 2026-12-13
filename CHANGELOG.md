@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-13 — Palettes from the dotfiles' new look/colors
+**Task:** The dotfiles are moving their palettes from `~/.dotfiles/colors/` to `~/.dotfiles/look/colors/` (loom: "2026-12-13 dotfiles - projects inside the repo"). dotfiles asked over pi-teams that nvim read the new path, with the old one as a fallback; Van ticked "Go" in that conversation.
+**Changes:** `lua/colorscheme/palette.lua`: `colors_dir()` became `shared_file(name)`, which looks for each palette file in `look/colors/` and then `colors/` (both under `$DOTFILES` or `~/.dotfiles`), so a machine before, during or after the move finds its palettes. Comments in `palette.lua` and `colors/gruvbox_{dark,light}.lua` name the new path.
+**Notes:**
+- Checked in a throwaway dotfiles folder: only `colors/`, only `look/colors/`, both (`look/colors` wins), neither (the built-in palette), and the `colors -> look/colors` link the dotfiles keep for one release. All read the right file.
+- No change on screen: all 547 highlight groups, dark and light, are identical to `master` on vanpc (compared without the Lua table addresses `dump.lua` prints for `cterm`).
+- nvim still reads only `gruvbox-dark` (`ROLE_FILES` unset); backlog step c moves it to the role files.
+- Branch from `master`, separate from the five 2026-12-11 branches; when both are merged, the CHANGELOG's top will need its entries put in date order.
+
 ## 2026-12-11 — Light theme visibility review and fixes
 **Task:** Van: "review the light theme on nvim. I'm noticing a few places where visibility is still not great like when using fzf lua window, the highlight FG is obscured inside the dark BG for example. Do a hollistic review and check visual using a way to screenshot." Tracked in the loom: task "Review the nvim light theme for visibility", thread `color-themes`.
 **Changes:**
