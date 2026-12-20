@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-21 — SVGs through rsvg-convert
+**Task:** Van: the loom's SVGs do not draw in nvim on the Mac after installing ImageMagick; "act as lead and try to make it work on this mac." Diagnosis in the loom: "2026-12-13 nvim - ImageMagick through the dotfiles".
+**Changes:** `lua/plugins/full/images.lua`: snacks' `resolve` hook now turns an SVG into a PNG with `rsvg-convert -z 2`, cached in `stdpath("cache")/svg/` by the SVG's path, size and mtime, and gives snacks the PNG. Why: snacks hands SVG to ImageMagick, and Homebrew's ImageMagick 7.1.2 renders SVG with its own MSVG, which knows no fonts on the Mac and fails on any `<text>` ("unable to read font ''"). It never calls `rsvg-convert`, even when installed. With `-font` it converts, but monospace text overlaps. SVGs outside a vault, next to the note, go the same way. Without `rsvg-convert` on PATH nothing changes.
+**Notes:**
+- Measured on the Mac (headless): the loom's SVGs resolve to clean PNGs and snacks' convert pipeline takes them without error; first sight 0.2-0.4 s per SVG (synchronous), cached 0.3 ms. `make test` passes (58 specs, glyphs).
+- Not yet seen in kitty by an agent: Van's check is in the loom conversation.
+- `librsvg` (`rsvg-convert`) becomes an optional dependency: for the dotfiles' brew and apt lines. Not asked of them yet.
+- Not covered: opening a `.svg` file itself in nvim (snacks' image buffer does not go through `resolve`), and remote SVG URLs.
+
 ## 2026-12-13 — Palettes from the dotfiles' new look/colors
 **Task:** The dotfiles are moving their palettes from `~/.dotfiles/colors/` to `~/.dotfiles/look/colors/` (loom: "2026-12-13 dotfiles - projects inside the repo"). dotfiles asked over pi-teams that nvim read the new path, with the old one as a fallback; Van ticked "Go" in that conversation.
 **Changes:** `lua/colorscheme/palette.lua`: `colors_dir()` became `shared_file(name)`, which looks for each palette file in `look/colors/` and then `colors/` (both under `$DOTFILES` or `~/.dotfiles`), so a machine before, during or after the move finds its palettes. Comments in `palette.lua` and `colors/gruvbox_{dark,light}.lua` name the new path.
